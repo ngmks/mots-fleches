@@ -330,7 +330,12 @@ function del(){
 function checkDone(){
  if(val.every((v,i)=>G.mask[i]||v===G.sol[i])){const first=!st().d;st().d=1;save();if(first)say('Grille terminée, bravo ! Touche ↻ pour la suivante.',true);renderList()}
 }
-function step(n){const pos=ORDER.indexOf(slotOf(act,dir));goSlot(ORDER[(pos+n+ORDER.length)%ORDER.length])}
+function step(n){
+ // Passe à la définition suivante ou précédente dont le mot n'est pas encore juste.
+ const L=ORDER.length,pos=ORDER.indexOf(slotOf(act,dir));
+ for(let q=1;q<L;q++){const k=ORDER[((pos+n*q)%L+L)%L];if(!solved(k)){goSlot(k);return}}
+ say('Tous les autres mots sont trouvés.');
+}
 function move(dr,dc){let r=Math.floor(act/9),c=act%9;for(;;){r+=dr;c+=dc;if(r<0||r>8||c<0||c>8)return;const i=r*9+c;if(!G.mask[i]){select(i,dr?'v':'h');return}}}
 
 gridEl.addEventListener('click',e=>{
