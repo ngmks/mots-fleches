@@ -1,5 +1,6 @@
 // Garde le jeu en cache pour qu'il fonctionne sans connexion.
-const VERSION = 'mf-v4';
+// À chaque mise à jour du site, incrémenter VERSION ici et APP_VERSION dans index.html.
+const VERSION = 'mf-v5';
 const FILES = [
   './',
   './index.html',
@@ -14,8 +15,13 @@ const FILES = [
   './icons/icon-maskable-512.png'
 ];
 
+// Installation : télécharge chaque fichier depuis le serveur, sans passer par le cache HTTP du navigateur.
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(
+    caches.open(VERSION)
+      .then(c => c.addAll(FILES.map(u => new Request(u, { cache: 'reload' }))))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', e => {
@@ -26,13 +32,31 @@ self.addEventListener('activate', e => {
   );
 });
 
-// Cache d'abord, réseau ensuite : le jeu s'ouvre même hors ligne.
-self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(
-    caches.match(e.request, { ignoreSearch: true }).then(hit => hit || fetch(e.request).then(res => {
-      if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(e.request, copy)); }
+// La page et les grilles : réseau d'abord (toujours la dernière version en ligne), cache si hors ligne.
+function networkFirst(req) {
+  const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 4000));
+  return Promise.race([fetch(req.url, { cache: 'no-store' }), timeout])
+    .then(res => {
+      if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
       return res;
-    }))
-  );
+    })
+    .catch(() => caches.match(req, { ignoreSearch: true })
+      .then(hit => hit || caches.match('./index.html')));
+}
+
+// Polices et icônes : cache d'abord, elles ne changent pas.
+function cacheFirst(req) {
+  return caches.match(req, { ignoreSearch: true }).then(hit => hit || fetch(req).then(res => {
+    if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
+    return res;
+  }));
+}
+
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== location.origin) return;
+  const fresh = req.mode === 'navigate' || /\/(index\.html|grids\.json)?$/.test(url.pathname);
+  e.respondWith(fresh ? networkFirst(req) : cacheFirst(req));
 });

@@ -12,7 +12,9 @@ Sur iPhone, ouvre le site dans Safari, puis Partager › **Sur l'écran d'accuei
 
 - `index.html` : le jeu (une seule page, sans dépendance externe).
 - `grids.json` : les 100 grilles, avec leurs mots et leurs définitions.
-- `sw.js` : met le jeu en cache pour le mode hors ligne. Après une mise à jour des fichiers, change `VERSION` pour que les appareils récupèrent la nouvelle version.
+- `sw.js` : met le jeu en cache pour le mode hors ligne. En ligne, la page et les grilles sont toujours rechargées depuis le serveur ; hors ligne, la dernière version reçue est utilisée.
+
+À chaque mise à jour, incrémenter `APP_VERSION` dans `index.html` (affichée en bas de l'écran) et `VERSION` dans `sw.js`.
 - `manifest.webmanifest`, `icons/` : installation sur l'écran d'accueil.
 - `fonts/` : polices Roboto et Roboto Condensed (licence OFL, via Fontsource).
 
