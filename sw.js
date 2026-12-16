@@ -1,5 +1,5 @@
 // Garde le jeu en cache pour qu'il fonctionne sans connexion.
-const VERSION = 'mf-v1';
+const VERSION = 'mf-v2';
 const FILES = [
   './',
   './index.html',
