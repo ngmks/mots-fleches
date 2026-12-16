@@ -268,7 +268,15 @@ function paint(){
   el.classList.toggle('on',on.has(i));el.classList.toggle('act',i===act);
   el.classList.toggle('rev',rev.has(i));el.classList.toggle('bad',bad.has(i));el.classList.toggle('good',green.has(i))});
  gridEl.querySelectorAll('.d').forEach(el=>el.classList.toggle('sel',+el.dataset.s===k));
- if(k!==undefined)dashEl.innerHTML=G.slots[k].cells.map(c=>`<span data-c="${c}" class="${c===act?'act ':''}${green.has(c)?'good':rev.has(c)?'rev':bad.has(c)?'bad':''}"><i>${val[c]}</i></span>`).join('');
+ if(k!==undefined){
+  // Mise à jour sur place : remplacer les lettres en plein geste ferait zoomer Safari au double tap.
+  const cells=G.slots[k].cells,sp=dashEl.children;
+  if(!(sp.length===cells.length&&cells.every((c,j)=>+sp[j].dataset.c===c)))dashEl.innerHTML=cells.map(c=>`<span data-c="${c}"><i></i></span>`).join('');
+  cells.forEach((c,j)=>{const s=dashEl.children[j],i=s.firstChild;
+   s.className=(c===act?'act ':'')+(green.has(c)?'good':rev.has(c)?'rev':bad.has(c)?'bad':'');
+   if(i.textContent!==val[c])i.textContent=val[c];
+   if(!drag||drag.c!==c){i.style.transform='';i.style.opacity=''}});
+ }
 }
 function showCur(){
  if(!G||act<0)return;
