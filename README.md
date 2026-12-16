@@ -1,1 +1,24 @@
-# mots-fleches
+# Mots fléchés
+
+100 grilles de mots fléchés 9×9, jouables dans le navigateur et hors ligne.
+
+## Jouer
+
+Site : https://ngmks.github.io/mots-fleches/
+
+Sur iPhone, ouvre le site dans Safari, puis Partager › **Sur l'écran d'accueil**. Après une première ouverture avec une connexion, le jeu fonctionne sans réseau. La progression de chaque grille est gardée sur l'appareil.
+
+## Contenu
+
+- `index.html` : le jeu (une seule page, sans dépendance externe).
+- `grids.json` : les 100 grilles, avec leurs mots et leurs définitions.
+- `sw.js` : met le jeu en cache pour le mode hors ligne. Après une mise à jour des fichiers, change `VERSION` pour que les appareils récupèrent la nouvelle version.
+- `manifest.webmanifest`, `icons/` : installation sur l'écran d'accueil.
+- `fonts/` : polices Roboto et Roboto Condensed (licence OFL, via Fontsource).
+
+## Sources
+
+- Mots : liste [an-array-of-french-words](https://www.npmjs.com/package/an-array-of-french-words), limitée aux mots courants des listes de fréquence françaises de [@zxcvbn-ts/language-fr](https://www.npmjs.com/package/@zxcvbn-ts/language-fr) :
+  - sous-titres [OpenSubtitles 2024](https://opus.nlpl.eu/) via OPUS, licence [ODC-BY](https://opendatacommons.org/licenses/by/1-0/) ;
+  - Wikipédia en français.
+- Définitions : rédigées par Claude (Anthropic). Les mots trouvés renvoient au Wiktionnaire pour vérification.

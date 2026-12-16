@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mots fléchés</title>
+<meta name="theme-color" content="#262626">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Mots fléchés">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+@font-face{font-family:"Roboto";font-weight:400;font-display:swap;src:url(fonts/roboto-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Roboto";font-weight:500 700;font-display:swap;src:url(fonts/roboto-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Roboto Condensed";font-weight:500;font-display:swap;src:url(fonts/roboto-condensed-latin-500-normal.woff2) format("woff2")}
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f5,#141414);--bar:light-dark(#fff,#262626);--ink:light-dark(#141414,#f2f2f2);--line:light-dark(#9a9aa3,#2a2a2a);--cell:light-dark(#fff,#595962);--clue:light-dark(#dcdce4,#121212);--on:light-dark(#bcd3f2,#5277a8);--act:light-dark(#7fa7e0,#7c9fd0);--sel:light-dark(#b9bcef,#3f4383);--hint:light-dark(#3f4383,#3f4383);--key:light-dark(#fff,#3a3a3c);--mute:light-dark(#6b6b73,#a1a1a8);--bad:light-dark(#d92d33,#ff7a7a);--good:light-dark(#16803a,#6fe08a);--rev:light-dark(#2f5fb3,#a9c8ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+html{touch-action:manipulation}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Roboto",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-width:44px;min-height:44px;border-radius:10px;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+svg{display:block}
+#app{max-width:600px;margin:0 auto;min-height:100%;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:flex;flex-direction:column;background:var(--bg)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<style>
+.top{display:flex;align-items:center;gap:2px;padding:6px 8px;background:var(--bar)}
+.top svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin:auto}
+.top h1{font:500 18px "Roboto",sans-serif;margin:0 0 0 6px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hints{display:flex;gap:2px;background:var(--hint);border-radius:12px;padding:2px;color:#fff}
+.hints button:disabled,.top button:disabled{opacity:.4;cursor:default}
+.hints svg{width:24px;height:24px}
+.top h1 button{font:inherit;padding:0 8px;min-width:0}
+.top h1 button{white-space:nowrap;text-decoration:underline dotted;text-underline-offset:4px}
+@media(max-width:440px){.top h1 .lg{display:none}}
+@media(max-width:440px){.top h1{flex:1;margin:0}.top h1 button{font-size:16px}.top .sp{display:none}}
+</style>
+<header class="top">
+ <button id="b-new" type="button" aria-label="Grille suivante" title="Grille suivante" disabled><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
+ <button id="b-list" type="button" aria-label="Liste des définitions" title="Liste des définitions" disabled><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01" stroke-width="3"/></svg></button>
+ <button id="b-theme" type="button" aria-label="Thème clair ou sombre" title="Thème clair ou sombre"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+ <h1><button id="b-pick" type="button" aria-label="Choisir une grille">Mots fléchés</button></h1><span class="sp"></span>
+ <div class="hints" role="group" aria-label="Indices">
+  <button id="h-cell" type="button" aria-label="Révéler la case" title="Révéler la case" disabled><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 12s2-3.5 5-3.5 5 3.5 5 3.5-2 3.5-5 3.5S7 12 7 12z"/><circle cx="12" cy="12" r="1.2"/></svg></button>
+  <button id="h-fix" type="button" aria-label="Masquer les lettres qui ne sont pas dans le mot" title="Masquer les lettres" disabled><svg viewBox="0 0 24 24"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/></svg></button>
+  <button id="h-word" type="button" aria-label="Révéler le mot" title="Révéler le mot" disabled><svg viewBox="0 0 24 24"><rect x="2" y="8" width="6" height="8" rx="1"/><rect x="9" y="8" width="6" height="8" rx="1"/><rect x="16" y="8" width="6" height="8" rx="1"/><path d="M5 4.5h14" /><path d="M16 2.5l3 2-3 2"/></svg></button>
+ </div>
+</header>
+
+<style>
+#board{position:relative;width:min(100%,calc(100dvh - 330px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));min-width:min(100%,300px);margin:0 auto;container-type:inline-size}
+#grid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:2px;background:var(--line);padding:2px}
+#grid>*{aspect-ratio:1;position:relative}
+.L{background:var(--cell);display:grid;place-items:center;font:400 6.4cqi/1 "Roboto",sans-serif;color:var(--ink);cursor:pointer;user-select:none}
+.L.on{background:var(--on)}.L.act{background:var(--act)}
+.L.rev{color:var(--rev);font-weight:500;cursor:default}.L.bad{color:var(--bad);font-weight:500}.L.good{color:var(--good);font-weight:500;cursor:default}
+.ar{position:absolute;width:30%;height:30%;fill:none;stroke:light-dark(#141414,#0a0a0a);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.ar.R{left:-1px;top:35%}.ar.D{top:-1px;left:35%}.ar.DR{top:-1px;left:-1px}.ar.RD{top:-1px;left:-1px}
+.C{background:var(--clue);display:flex;flex-direction:column;color:var(--ink)}
+.d{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:1px 2px;font:500 10px/1.08 "Roboto Condensed","Roboto",sans-serif;text-transform:uppercase;letter-spacing:.02em;overflow:hidden;hyphens:auto;-webkit-hyphens:auto;cursor:pointer}
+.d+.d{border-top:1px solid var(--line)}
+.d.sel{background:var(--sel);color:#fff}
+.d:empty::before{content:"…";opacity:.4}
+.sk{background:var(--clue)}.sk2{background:var(--cell)}
+#veil{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:color-mix(in srgb,var(--bg) 82%,transparent);font-size:16px}
+#veil[hidden]{display:none}
+</style>
+<style>
+.d.new{animation:pop .45s ease-out}
+@keyframes pop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+</style>
+<div id="board">
+ <div id="grid" aria-label="Grille de mots fléchés"></div>
+ <div id="veil" role="status">Chargement du dictionnaire en ligne…</div>
+</div>
+
+<style>
+.clue{display:flex;align-items:center;background:var(--bar);min-height:76px;padding:4px}
+.clue svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;margin:auto}
+#ctext{flex:1;margin:0;text-align:center;font:400 clamp(18px,5.4vw,26px)/1.2 "Roboto",sans-serif}
+#dash{display:flex;justify-content:center;gap:8px;padding:8px 12px 4px;min-height:62px;user-select:none;-webkit-user-select:none}
+#dash span{width:min(40px,10vw);height:54px;display:flex;align-items:flex-end;justify-content:center;border-bottom:5px solid color-mix(in srgb,var(--ink) 30%,transparent);font:500 24px/1.2 "Roboto",sans-serif;touch-action:none;cursor:grab}
+#dash span.act{border-color:var(--act)}
+#dash i{font-style:normal;display:block;padding-bottom:4px;will-change:transform}
+#dash .good,#dash .rev{cursor:default}#dash .good i{color:var(--good)}#dash .bad i{color:var(--bad)}#dash .rev i{color:var(--rev)}
+#msg{text-align:center;color:var(--mute);font-size:14px;margin:0;min-height:20px;padding:0 12px}
+</style>
+<div class="clue">
+ <button id="prev" type="button" aria-label="Définition précédente"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>
+ <p id="ctext" aria-live="polite">Une grille arrive.</p>
+ <button id="next" type="button" aria-label="Définition suivante"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button>
+</div>
+<div id="dash" aria-hidden="true"></div>
+<p id="msg" role="status"></p>
+
+<style>
+#kb{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;padding:10px 12px 18px}
+#kb button{background:var(--key);height:54px;font:400 28px "Roboto",sans-serif;box-shadow:0 3px 0 color-mix(in srgb,var(--ink) 18%,transparent)}
+#kb button:active{transform:translateY(2px);box-shadow:none}
+#kb button{transition:opacity .18s,transform .18s}
+#kb button.used{opacity:0;transform:scale(.5);pointer-events:none}
+</style>
+<div id="kb" aria-label="Clavier"></div>
+
+<style>
+#list{position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:5}
+#list[hidden]{display:none}
+#list .in{max-width:600px;margin:0 auto;padding:0 0 32px}
+#list header{display:flex;align-items:center;gap:8px;padding:6px 8px;background:var(--bar);position:sticky;top:0}
+#list header svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin:auto}
+#list h2{font:500 18px "Roboto",sans-serif;margin:0}
+#list h3{font:500 14px "Roboto",sans-serif;color:var(--mute);margin:18px 16px 6px}
+#list ol{list-style:none;margin:0;padding:0}
+#list li{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid color-mix(in srgb,var(--ink) 12%,transparent);cursor:pointer}
+#list li b{flex:none;width:22px;color:var(--mute);font-weight:400}
+#list li span{flex:1}
+#list li small{color:var(--mute);white-space:nowrap}
+#list li.ok span{opacity:.6}
+#list li a{color:var(--rev);font-size:14px}
+#list footer{color:var(--mute);font-size:14px;padding:20px 16px 0}
+#list footer a{color:inherit}
+</style>
+
+<style>
+#pick{position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:6}
+#pick[hidden]{display:none}
+#pick .in{max-width:600px;margin:0 auto;padding:0 0 32px}
+#pick header{display:flex;align-items:center;gap:8px;padding:6px 8px;background:var(--bar);position:sticky;top:0}
+#pick header svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin:auto}
+#pick h2{font:500 18px "Roboto",sans-serif;margin:0}
+#pick p{color:var(--mute);margin:12px 16px 0;font-size:14px}
+#gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px;padding:12px 16px}
+#gl button{background:var(--key);font:500 18px "Roboto",sans-serif;height:52px;position:relative}
+#gl button.cur{outline:3px solid var(--act)}
+#gl button.done{background:color-mix(in srgb,var(--good) 30%,var(--key));color:var(--good)}
+#gl button.wip::after{content:"";position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--act)}
+</style>
+<div id="pick" hidden>
+ <div class="in">
+  <header><button id="p-back" type="button" aria-label="Retour à la grille"><svg viewBox="0 0 24 24"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button><h2>Choisir une grille</h2></header>
+  <p id="p-sum"></p>
+  <div id="gl"></div>
+ </div>
+</div>
+<div id="list" hidden>
+ <div class="in">
+  <header><button id="l-back" type="button" aria-label="Retour à la grille"><svg viewBox="0 0 24 24"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button><h2>Définitions</h2></header>
+  <h3>Horizontalement</h3><ol id="l-h"></ol>
+  <h3>Verticalement</h3><ol id="l-v"></ol>
+  <footer>Mots tirés de la liste <a href="https://www.npmjs.com/package/an-array-of-french-words">an-array-of-french-words</a>, limités aux mots courants des listes de fréquence françaises de <a href="https://www.npmjs.com/package/@zxcvbn-ts/language-fr">@zxcvbn-ts/language-fr</a> (sous-titres OpenSubtitles 2024 via OPUS, licence ODC-BY, et Wikipédia en français). Définitions rédigées par Claude : les mots trouvés renvoient au Wiktionnaire pour vérifier.</footer>
+ </div>
+</div>
+
+</div>
+<script>
+
+{
+const $=id=>document.getElementById(id);
+const gridEl=$('grid'),veil=$('veil'),ctext=$('ctext'),dashEl=$('dash'),kbEl=$('kb'),msgEl=$('msg'),listEl=$('list');
+const ARROW={R:'→',D:'↓',DR:'↳',RD:'↴'};
+const SVG={R:'<path d="M1 5H8M5.5 2.5 8 5 5.5 7.5"/>',D:'<path d="M5 1V8M2.5 5.5 5 8 7.5 5.5"/>',DR:'<path d="M3 1V6H9M6.5 3.5 9 6 6.5 8.5"/>',RD:'<path d="M1 3H6V9M3.5 6.5 6 9 8.5 6.5"/>'};
+let msgT=0;const say=(t,keep)=>{msgEl.textContent=t;clearTimeout(msgT);if(!keep)msgT=setTimeout(()=>msgEl.textContent='',4000)};
+
+
+let DATA=null,gi=0,STORE={cur:0,g:{}},G=null,KB=[],green=new Set(),hideK=new Set(),kbSlot=-1,act=-1,dir='h',defs={},val=[],rev=new Set(),bad=new Set(),ORDER=[];
+try{const t=localStorage.getItem('mf-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('mf-store')||'null');if(s&&s.g)STORE=s}catch(e){}
+gridEl.innerHTML=Array.from({length:81},(_,i)=>`<div class="${(i<9&&i%2==0)||(i%9==0&&(i/9)%2==0)?'sk':'sk2'}"></div>`).join('');
+const hintBtns=['h-cell','h-fix','h-word','b-list','b-new'].map($);
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const st=()=>STORE.g[gi]||(STORE.g[gi]={});
+function save(){
+ if(!G)return;
+ const s=st();s.v=val.map(x=>x||'.').join('');s.r=[...rev];s.h=[...hideK];
+ STORE.cur=gi;
+ try{localStorage.setItem('mf-store',JSON.stringify(STORE))}catch(e){}
+}
+async function boot(){
+ veil.textContent='Chargement des grilles…';
+ try{const r=await fetch('grids.json');if(!r.ok)throw 0;DATA=await r.json()}
+ catch(e){veil.textContent="Les grilles n'ont pas pu être chargées. Ouvre la page une première fois avec une connexion.";return}
+ hintBtns.forEach(b=>b.disabled=false);
+ openGrid(Math.min(STORE.cur||0,DATA.grids.length-1));
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+function openGrid(n){
+ gi=n;const g=DATA.grids[n];
+ G={mask:g.mask,slots:g.slots,sol:Array(81).fill(''),of:Array.from({length:81},()=>({}))};
+ g.slots.forEach((s,i)=>s.cells.forEach((c,p)=>{G.sol[c]=s.word[p];G.of[c][s.dir]=i}));
+ ORDER=G.slots.map((s,i)=>i).sort((a,b)=>G.slots[a].owner-G.slots[b].owner||(G.slots[a].dir==='h'?-1:1));
+ KB=G.slots.map((s,k)=>kbLetters(s.word,rng((n+1)*1000+k)));
+ defs={};G.slots.forEach((s,k)=>defs[k]=s.def);
+ const s=STORE.g[n]||{};
+ val=Array(81).fill('');if(s.v)[...s.v].forEach((ch,i)=>{if(ch!=='.'&&!G.mask[i])val[i]=ch});
+ rev=new Set(s.r||[]);hideK=new Set(s.h||[]);green=new Set();bad=new Set();kbSlot=-1;act=-1;dir='h';
+ draw();paintDefs();veil.hidden=true;
+ $('b-pick').innerHTML=`<span class="lg">Grille </span>${n+1}<span class="lg"> </span>/<span class="lg"> </span>${DATA.grids.length}`;$('b-pick').setAttribute('aria-label',`Grille ${n+1} sur ${DATA.grids.length}, choisir une grille`);
+ const first=ORDER.find(k=>G.slots[k].cells.some(c=>!val[c]));
+ goSlot(first===undefined?ORDER[0]:first);
+ say(s.d?'Grille déjà terminée.':s.v?'Partie reprise où tu l\'avais laissée.':'Pour effacer une lettre : touche-la deux fois au-dessus du clavier, ou fais-la glisser vers le bas.');
+ save();
+}
+function nextGrid(){
+ const N=DATA.grids.length;
+ for(let q=1;q<=N;q++){const n=(gi+q)%N;if(!(STORE.g[n]&&STORE.g[n].d)){openGrid(n);return}}
+ say('Toutes les grilles sont terminées, bravo !',true);
+}
+function openPick(){
+ if(!DATA)return;
+ const N=DATA.grids.length;let done=0;
+ $('gl').innerHTML=DATA.grids.map((_,n)=>{const s=STORE.g[n]||{};if(s.d)done++;const wip=!s.d&&s.v&&/[A-Z]/.test(s.v);
+  return `<button type="button" data-g="${n}" class="${n===gi?'cur ':''}${s.d?'done':wip?'wip':''}" aria-label="Grille ${n+1}${s.d?', terminée':wip?', commencée':''}">${n+1}</button>`}).join('');
+ $('p-sum').textContent=`${done} grille(s) terminée(s) sur ${N}. Les grilles commencées ont un point bleu.`;
+ $('pick').hidden=false;$('p-back').focus();
+}
+function draw(){
+ const RANK={R:0,RD:1,DR:2,D:3},TOP={R:15,RD:9},half={},own={};
+ G.slots.forEach((s,k)=>(own[s.owner]||(own[s.owner]=[])).push(k));
+ for(const o in own){own[o].sort((a,b)=>RANK[G.slots[a].type]-RANK[G.slots[b].type]);own[o].forEach((k,j)=>half[k]=own[o].length<2?50:j?75:25)}
+ gridEl.innerHTML=G.mask.map((m,i)=>{
+  if(!m){const ars=G.slots.map((s,k)=>[s,k]).filter(([s])=>s.cells[0]===i).map(([s,k])=>`<svg class="ar ${s.type}"${s.type in TOP?` style="top:${half[k]-TOP[s.type]}%"`:''} viewBox="0 0 10 10">${SVG[s.type]}</svg>`).join('');
+   return `<div class="L" data-i="${i}" role="button" aria-label="Ligne ${Math.floor(i/9)+1}, colonne ${i%9+1}"><span class="v"></span>${ars}</div>`}
+  const ds=(own[i]||[]).map(k=>[G.slots[k],k]);
+  return `<div class="C">${ds.map(([s,k])=>`<div class="d" data-s="${k}"></div>`).join('')}</div>`;
+ }).join('');
+}
+
+function paintDefs(){
+ gridEl.querySelectorAll('.d').forEach(el=>{el.textContent=defs[el.dataset.s]||'';el.classList.remove('wait')});
+ fitAll();showCur();
+}
+function fitOne(el){const cw=gridEl.clientWidth/9;let s=Math.max(7,Math.min(13,cw*.2));el.style.fontSize=s+'px';
+ while(s>6&&(el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1)){s-=.5;el.style.fontSize=s+'px'}}
+function fitAll(){gridEl.querySelectorAll('.d').forEach(fitOne)}
+let rT=0;const ro=new ResizeObserver(()=>{clearTimeout(rT);rT=setTimeout(()=>{if(G)fitAll()},120)});ro.observe(gridEl);
+
+const cellEl=i=>gridEl.querySelector(`.L[data-i="${i}"]`);
+const slotOf=(i,d)=>G.of[i][d];
+function select(i,d){
+ if(!G||G.mask[i])return;
+ if(d)dir=d;
+ if(slotOf(i,dir)===undefined)dir=dir==='h'?'v':'h';
+ act=i;paint();showCur();buildKb();
+}
+function goSlot(k){const s=G.slots[k];select(s.cells.find(c=>!val[c])??s.cells[0],s.dir)}
+function evalWords(){
+ green=new Set();bad=new Set();const red=[];
+ G.slots.forEach(s=>{if(!s.cells.every(c=>val[c]))return;if(s.cells.every(c=>val[c]===G.sol[c]))s.cells.forEach(c=>green.add(c));else red.push(s)});
+ red.forEach(s=>s.cells.forEach(c=>{if(!green.has(c)&&!rev.has(c))bad.add(c)}));
+}
+const locked=i=>green.has(i)||rev.has(i);
+function paint(){
+ evalWords();
+ queueMicrotask(updateKb);queueMicrotask(save);
+ const k=act>=0?slotOf(act,dir):undefined,on=new Set(k!==undefined?G.slots[k].cells:[]);
+ gridEl.querySelectorAll('.L').forEach(el=>{const i=+el.dataset.i;
+  el.firstChild.textContent=val[i];
+  el.classList.toggle('on',on.has(i));el.classList.toggle('act',i===act);
+  el.classList.toggle('rev',rev.has(i));el.classList.toggle('bad',bad.has(i));el.classList.toggle('good',green.has(i))});
+ gridEl.querySelectorAll('.d').forEach(el=>el.classList.toggle('sel',+el.dataset.s===k));
+ if(k!==undefined)dashEl.innerHTML=G.slots[k].cells.map(c=>`<span data-c="${c}" class="${c===act?'act ':''}${green.has(c)?'good':rev.has(c)?'rev':bad.has(c)?'bad':''}"><i>${val[c]}</i></span>`).join('');
+}
+function showCur(){
+ if(!G||act<0)return;
+ const k=slotOf(act,dir);if(k===undefined)return;
+ ctext.textContent=defs[k]||`${G.slots[k].cells.length} lettres`;
+}
+function kbLetters(w,rnd){
+ const T=[...w].map(c=>({c,s:1})),A='EEEAAAIIISSSNNRRTTUULLOODCMPGBVHFQYXJKWZ';
+ while(T.length<14)T.push({c:A[Math.floor(rnd()*A.length)],s:0});
+ for(let i=T.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[T[i],T[j]]=[T[j],T[i]]}
+ return T;
+}
+function buildKb(){
+ const k=act>=0?slotOf(act,dir):undefined;if(k===undefined||k===kbSlot)return;kbSlot=k;
+ const L=KB[k].map((t,j)=>[t,j]).filter(([t])=>!hideK.has(k)||t.s);
+ kbEl.innerHTML=L.map(([t,j])=>`<button type="button" data-k="${t.c}" data-t="${j}">${t.c}</button>`).join('');
+ updateKb();
+}
+function updateKb(){
+ const k=act>=0?slotOf(act,dir):undefined;if(k===undefined||k!==kbSlot)return;
+ const T=KB[k],used=new Set(),shown=new Set([...kbEl.querySelectorAll('button')].map(b=>+b.dataset.t));
+ for(const c of G.slots[k].cells){const ch=val[c];if(!ch)continue;
+  let j=T.findIndex((t,x)=>shown.has(x)&&!used.has(x)&&t.c===ch&&t.s);
+  if(j<0)j=T.findIndex((t,x)=>shown.has(x)&&!used.has(x)&&t.c===ch);
+  if(j>=0)used.add(j)}
+ kbEl.querySelectorAll('button').forEach(b=>{const u=used.has(+b.dataset.t);b.classList.toggle('used',u);b.tabIndex=u?-1:0;b.setAttribute('aria-hidden',u)});
+}
+
+function nextIn(k,from){const c=G.slots[k].cells;for(let p=c.indexOf(from)+1;p<c.length;p++)if(!val[c[p]])return c[p];return null}
+function advance(){
+ const k=slotOf(act,dir);
+ const n=nextIn(k,act);if(n!==null){select(n);return}
+ const c=G.slots[k].cells;if(c.some(x=>!val[x])){select(c.find(x=>!val[x]));return}
+ if(!c.every(x=>val[x]===G.sol[x])){paint();return}
+ const pos=ORDER.indexOf(k);
+ for(let q=1;q<=ORDER.length;q++){const kk=ORDER[(pos+q)%ORDER.length];if(G.slots[kk].cells.some(x=>!val[x])){goSlot(kk);return}}
+ paint();
+}
+function type(ch){
+ if(!G||act<0)return;
+ if(locked(act)){const c=G.slots[slotOf(act,dir)].cells,t=c.find(x=>!locked(x)&&!val[x])??c.find(x=>!locked(x));if(t===undefined){advance();return}act=t}
+ val[act]=ch;bad.delete(act);rev.delete(act);
+ advance();checkDone();
+}
+function del(){
+ if(!G||act<0)return;
+ if(val[act]&&!locked(act)){val[act]='';paint();return}
+ const c=G.slots[slotOf(act,dir)].cells;
+ for(let p=c.indexOf(act)-1;p>=0;p--){const i=c[p];if(locked(i))continue;val[i]='';select(i);return}
+}
+function checkDone(){
+ if(val.every((v,i)=>G.mask[i]||v===G.sol[i])){const first=!st().d;st().d=1;save();if(first)say('Grille terminée, bravo ! Touche ↻ pour la suivante.',true);renderList()}
+}
+function step(n){const pos=ORDER.indexOf(slotOf(act,dir));goSlot(ORDER[(pos+n+ORDER.length)%ORDER.length])}
+function move(dr,dc){let r=Math.floor(act/9),c=act%9;for(;;){r+=dr;c+=dc;if(r<0||r>8||c<0||c>8)return;const i=r*9+c;if(!G.mask[i]){select(i,dr?'v':'h');return}}}
+
+gridEl.addEventListener('click',e=>{
+ if(!G)return;
+ const d=e.target.closest('.d');if(d){goSlot(+d.dataset.s);return}
+ const t=e.target.closest('.L');if(!t)return;
+ const i=+t.dataset.i;
+ if(i===act)select(i,dir==='h'?'v':'h');else select(i);
+});
+kbEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b)type(b.dataset.k)});
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+function eraseCell(c){if(!G||locked(c)||!val[c])return;val[c]='';select(c);}
+function fly(el,from,to,ms){if(still.matches||!el.animate)return Promise.resolve();return el.animate([from,to],{duration:ms,easing:'ease-in'}).finished.catch(()=>{})}
+let drag=null,lastTap={c:-1,t:0};
+dashEl.addEventListener('pointerdown',e=>{
+ const s=e.target.closest('span[data-c]');if(!s||!G)return;
+ const c=+s.dataset.c;
+ drag={c,s,i:s.firstChild,y:e.clientY,dy:0,id:e.pointerId,can:!!val[c]&&!locked(c)};
+ try{s.setPointerCapture(e.pointerId)}catch(_){}
+});
+dashEl.addEventListener('pointermove',e=>{
+ if(!drag||e.pointerId!==drag.id||!drag.can)return;
+ drag.dy=Math.max(0,e.clientY-drag.y);
+ drag.i.style.transform=`translateY(${drag.dy}px) rotate(${Math.min(drag.dy/6,12)}deg)`;drag.i.style.opacity=String(Math.max(.15,1-drag.dy/110));
+});
+function endDrag(e){
+ if(!drag||e.pointerId!==drag.id)return;
+ const d=drag;drag=null;
+ if(d.can&&d.dy>36){
+  fly(d.i,{transform:d.i.style.transform,opacity:d.i.style.opacity},{transform:`translateY(${d.dy+70}px) rotate(18deg)`,opacity:0},180).then(()=>eraseCell(d.c));
+  return;
+ }
+ if(d.dy>0){const from={transform:d.i.style.transform,opacity:d.i.style.opacity};d.i.style.transform='';d.i.style.opacity='';fly(d.i,from,{transform:'none',opacity:1},160)}
+ if(d.dy<8&&e.type==='pointerup'){
+  const now=Date.now();
+  if(lastTap.c===d.c&&now-lastTap.t<400){lastTap={c:-1,t:0};
+   if(d.can)fly(d.i,{transform:'scale(1)',opacity:1},{transform:'scale(.2)',opacity:0},150).then(()=>eraseCell(d.c));}
+  else{lastTap={c:d.c,t:now};if(d.c!==act)select(d.c)}
+ }
+}
+dashEl.addEventListener('pointerup',endDrag);dashEl.addEventListener('pointercancel',endDrag);
+$('prev').addEventListener('click',()=>G&&act>=0&&step(-1));
+$('next').addEventListener('click',()=>G&&act>=0&&step(1));
+document.addEventListener('keydown',e=>{
+ if(!G||act<0||!listEl.hidden||!$('pick').hidden||e.metaKey||e.ctrlKey||e.altKey)return;
+ const K={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]}[e.key];
+ if(K){e.preventDefault();move(...K);return}
+ if(e.key==='Backspace'){e.preventDefault();del();return}
+ if(e.key===' '){e.preventDefault();select(act,dir==='h'?'v':'h');return}
+ if(e.key==='Enter'){e.preventDefault();step(e.shiftKey?-1:1);return}
+ const ch=e.key.normalize('NFD').replace(/[^A-Za-z]/g,'');
+ if(e.key.length===1&&ch.length===1){e.preventDefault();type(ch.toUpperCase())}
+});
+
+$('h-cell').addEventListener('click',()=>{if(!G||act<0||locked(act))return;val[act]=G.sol[act];rev.add(act);bad.delete(act);advance();checkDone()});
+$('h-fix').addEventListener('click',()=>{if(!G||act<0)return;const k=slotOf(act,dir);if(hideK.has(k)){say('Le clavier ne montre déjà que les lettres du mot.');return}hideK.add(k);kbSlot=-1;buildKb();say('Clavier réduit aux lettres du mot.')});
+$('h-word').addEventListener('click',()=>{if(!G||act<0)return;const k=slotOf(act,dir);G.slots[k].cells.forEach(c=>{if(val[c]!==G.sol[c]){val[c]=G.sol[c];rev.add(c);bad.delete(c)}});paint();checkDone();renderList()});
+$('b-new').addEventListener('click',nextGrid);
+$('b-theme').addEventListener('click',()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches,t=dark?'light':'dark';r.dataset.theme=t;try{localStorage.setItem('mf-theme',t)}catch(e){}});
+
+function solved(k){return G.slots[k].cells.every(c=>val[c]===G.sol[c])}
+function renderList(){
+ if(!G)return;
+ const item=k=>{const s=G.slots[k],o=s.o||s.word.toLowerCase(),ok=solved(k);
+  const li=document.createElement('li');li.dataset.s=k;if(ok)li.className='ok';
+  const b=document.createElement('b');b.textContent=ARROW[s.type];
+  const sp=document.createElement('span');sp.textContent=defs[k]||'…';
+  const sm=document.createElement('small');sm.textContent=ok?s.word:`${s.cells.length} lettres`;
+  li.append(b,sp,sm);
+  if(ok){const a=document.createElement('a');a.href=`https://fr.wiktionary.org/wiki/${encodeURIComponent(o)}`;a.textContent='Wiktionnaire';li.append(a)}
+  return li};
+ $('l-h').replaceChildren(...ORDER.filter(k=>G.slots[k].dir==='h').map(item));
+ $('l-v').replaceChildren(...ORDER.filter(k=>G.slots[k].dir==='v').map(item));
+}
+$('b-list').addEventListener('click',()=>{renderList();listEl.hidden=false;$('l-back').focus()});
+$('l-back').addEventListener('click',()=>{listEl.hidden=true});
+listEl.addEventListener('click',e=>{if(e.target.closest('a'))return;const li=e.target.closest('li[data-s]');if(!li)return;listEl.hidden=true;goSlot(+li.dataset.s)});
+
+$('b-pick').addEventListener('click',openPick);
+$('p-back').addEventListener('click',()=>{$('pick').hidden=true});
+$('gl').addEventListener('click',e=>{const b=e.target.closest('button[data-g]');if(!b)return;$('pick').hidden=true;openGrid(+b.dataset.g)});
+boot();
+}
+</script>
+
+</body>
+</html>
