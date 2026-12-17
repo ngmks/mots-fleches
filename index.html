@@ -16,7 +16,7 @@
 @font-face{font-family:"Roboto";font-weight:400;font-display:swap;src:url(fonts/roboto-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Roboto";font-weight:500 700;font-display:swap;src:url(fonts/roboto-latin-500-normal.woff2) format("woff2")}
 @font-face{font-family:"Roboto Condensed";font-weight:500;font-display:swap;src:url(fonts/roboto-condensed-latin-500-normal.woff2) format("woff2")}
-:root{color-scheme:light dark;--bg:light-dark(#f2f2f5,#141414);--bar:light-dark(#fff,#262626);--ink:light-dark(#141414,#f2f2f2);--line:light-dark(#9a9aa3,#2a2a2a);--cell:light-dark(#fff,#595962);--clue:light-dark(#dcdce4,#121212);--on:light-dark(#bcd3f2,#5277a8);--act:light-dark(#7fa7e0,#7c9fd0);--sel:light-dark(#b9bcef,#3f4383);--hint:light-dark(#3f4383,#3f4383);--key:light-dark(#fff,#3a3a3c);--mute:light-dark(#6b6b73,#a1a1a8);--bad:light-dark(#d92d33,#ff7a7a);--good:light-dark(#16803a,#6fe08a);--rev:light-dark(#2f5fb3,#a9c8ff)}
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f5,#141414);--bar:light-dark(#fff,#262626);--ink:light-dark(#141414,#f2f2f2);--line:light-dark(#9a9aa3,#2a2a2a);--cell:light-dark(#fff,#595962);--clue:light-dark(#dcdce4,#121212);--on:light-dark(#bcd3f2,#5277a8);--act:light-dark(#7fa7e0,#7c9fd0);--sel:light-dark(#b9bcef,#3f4383);--hint:light-dark(#3f4383,#3f4383);--key:light-dark(#fff,#3a3a3c);--mute:light-dark(#6b6b73,#a1a1a8);--bad:light-dark(#d92d33,#ff7a7a);--good:light-dark(#16803a,#6fe08a);--rev:light-dark(#2f5fb3,#a9c8ff);--mark:light-dark(#c46a00,#f5a524)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -63,7 +63,11 @@ svg{display:block}
 #grid>*{aspect-ratio:1;position:relative}
 .L{background:var(--cell);display:grid;place-items:center;font:400 6.4cqi/1 "Roboto",sans-serif;color:var(--ink);cursor:pointer;user-select:none}
 .L.on{background:var(--on)}.L.act{background:var(--act)}
-.L.rev{color:var(--rev);font-weight:500;cursor:default}.L.bad{color:var(--bad);font-weight:500}.L.good{color:var(--good);font-weight:500;cursor:default}
+.L.rev{color:var(--rev);font-weight:500;cursor:default}
+/* Indices : triangle = lettre révélée, point = lettre tapée avec le clavier réduit aux lettres du mot */
+.L.hint::before,.L.aid::before{content:"";position:absolute;pointer-events:none;background:var(--mark)}
+.L.hint::before{top:0;right:0;width:26%;height:26%;clip-path:polygon(0 0,100% 0,100% 100%)}
+.L.aid::before{top:9%;right:9%;width:13%;height:13%;border-radius:50%}.L.bad{color:var(--bad);font-weight:500}.L.good{color:var(--good);font-weight:500;cursor:default}
 .ar{position:absolute;width:30%;height:30%;fill:none;stroke:light-dark(#141414,#0a0a0a);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .ar.R{left:-1px;top:35%}.ar.D{top:-1px;left:35%}.ar.DR{top:-1px;left:-1px}.ar.RD{top:-1px;left:-1px}
 .C{background:var(--clue);display:flex;flex-direction:column;color:var(--ink)}
@@ -146,10 +150,34 @@ svg{display:block}
 #gl button.cur{outline:3px solid var(--act)}
 #gl button.done{background:color-mix(in srgb,var(--good) 30%,var(--key));color:var(--good)}
 #gl button.wip::after{content:"";position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--act)}
+#gl button.star::after{content:"★";position:absolute;top:2px;right:5px;font-size:12px;color:var(--mark)}
+#stats{padding:4px 16px 0}
+#stats h3{font:500 14px "Roboto",sans-serif;color:var(--mute);margin:22px 0 8px}
+#stats .none{color:var(--mute);font-size:15px;margin:16px 0 0}
+.pbar{height:12px;border-radius:6px;background:var(--key);overflow:hidden;margin:14px 0 8px}
+.pbar b{display:block;height:100%;background:var(--good);border-radius:6px}
+#stats .ptxt{margin:0;font-size:15px;color:var(--ink)}.ptxt strong{font-size:22px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+@media(min-width:520px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kpis div{background:var(--bar);border-radius:12px;padding:12px}
+.kpis strong{display:block;font:500 24px/1.15 "Roboto",sans-serif}
+.kpis span{color:var(--mute);font-size:13px}
+.stack{display:flex;height:22px;border-radius:6px;overflow:hidden;background:var(--key)}
+.stack i{display:block;height:100%}
+.me{background:var(--good)}.ai{background:color-mix(in srgb,var(--mark) 55%,var(--key))}.rv{background:var(--mark)}
+.leg{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute)}
+.leg b{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.recent{list-style:none;margin:0;padding:0}
+.recent li{display:grid;grid-template-columns:76px minmax(0,1fr);gap:2px 10px;align-items:center;padding:6px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 10%,transparent);font-size:14px;cursor:pointer}
+.recent .bar{height:10px;border-radius:5px;background:var(--key);overflow:hidden}
+.recent .bar i{display:block;height:100%;background:var(--act)}
+.recent em{grid-column:2;font-style:normal;color:var(--mute);font-size:13px}
 </style>
 <div id="pick" hidden>
  <div class="in">
-  <header><button id="p-back" type="button" aria-label="Retour à la grille"><svg viewBox="0 0 24 24"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button><h2>Choisir une grille</h2></header>
+  <header><button id="p-back" type="button" aria-label="Retour à la grille"><svg viewBox="0 0 24 24"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button><h2>Grilles et statistiques</h2></header>
+  <section id="stats" aria-label="Statistiques"></section>
+  <h3 style="font:500 14px Roboto,sans-serif;color:var(--mute);margin:22px 16px 0">Toutes les grilles</h3>
   <p id="p-sum"></p>
   <div id="gl"></div>
  </div>
@@ -157,6 +185,7 @@ svg{display:block}
 <div id="list" hidden>
  <div class="in">
   <header><button id="l-back" type="button" aria-label="Retour à la grille"><svg viewBox="0 0 24 24"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button><h2>Définitions</h2></header>
+  <p style="margin:12px 16px 0;font-size:13px;color:var(--mute)">Dans la grille, un triangle orange marque une lettre révélée par un indice, un point orange une lettre tapée avec le clavier réduit aux lettres du mot.</p>
   <h3>Horizontalement</h3><ol id="l-h"></ol>
   <h3>Verticalement</h3><ol id="l-v"></ol>
   <footer>Mots tirés de la liste <a href="https://www.npmjs.com/package/an-array-of-french-words">an-array-of-french-words</a>, limités aux mots courants des listes de fréquence françaises de <a href="https://www.npmjs.com/package/@zxcvbn-ts/language-fr">@zxcvbn-ts/language-fr</a> (sous-titres OpenSubtitles 2024 via OPUS, licence ODC-BY, et Wikipédia en français). Définitions rédigées par Claude : les mots trouvés renvoient au Wiktionnaire pour vérifier.</footer>
@@ -175,18 +204,27 @@ let msgT=0;const say=(t,keep)=>{msgEl.textContent=t;clearTimeout(msgT);if(!keep)
 
 
 // À chaque mise à jour du site, incrémenter APP_VERSION ici et VERSION dans sw.js.
-const APP_VERSION='7 · 17/12/2026';
+const APP_VERSION='8 · 17/12/2026';
 $('ver').textContent=`Version ${APP_VERSION}`;
-let DATA=null,gi=0,STORE={cur:0,g:{}},G=null,KB=[],green=new Set(),hideK=new Set(),kbSlot=-1,act=-1,dir='h',defs={},val=[],rev=new Set(),bad=new Set(),ORDER=[];
+let DATA=null,gi=0,STORE={cur:0,g:{}},G=null,KB=[],green=new Set(),hideK=new Set(),kbSlot=-1,act=-1,dir='h',defs={},val=[],rev=new Set(),bad=new Set(),aid=new Set(),ORDER=[],tMark=0,wrongPrev=new Set(),errOn=false;
 try{const t=localStorage.getItem('mf-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
 try{const s=JSON.parse(localStorage.getItem('mf-store')||'null');if(s&&s.g)STORE=s}catch(e){}
 gridEl.innerHTML=Array.from({length:81},(_,i)=>`<div class="${(i<9&&i%2==0)||(i%9==0&&(i/9)%2==0)?'sk':'sk2'}"></div>`).join('');
 const hintBtns=['h-cell','h-fix','h-word','b-list','b-new'].map($);
 function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const st=()=>STORE.g[gi]||(STORE.g[gi]={});
+// Temps de jeu actif : compté seulement page visible et grille non terminée ; une pause de plus de 5 min compte 5 min.
+function tick(){
+ if(!G)return;
+ const s=st(),now=performance.now();
+ if(tMark&&!s.d)s.t=Math.round(((s.t||0)+Math.min(now-tMark,300000)/1000)*10)/10;
+ tMark=document.visibilityState==='visible'&&!s.d?now:0;
+}
+document.addEventListener('visibilitychange',()=>{if(G)save()});
 function save(){
  if(!G)return;
- const s=st();s.id=DATA.grids[gi].id;s.v=val.map(x=>x||'.').join('');s.r=[...rev];s.h=[...hideK];
+ tick();
+ const s=st();s.id=DATA.grids[gi].id;s.v=val.map(x=>x||'.').join('');s.r=[...rev];s.h=[...hideK];s.a=[...aid];
  STORE.cur=gi;
  try{localStorage.setItem('mf-store',JSON.stringify(STORE))}catch(e){}
 }
@@ -204,6 +242,8 @@ async function boot(){
  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 function openGrid(n){
+ if(G)save();
+ tMark=0;errOn=false;
  gi=n;const g=DATA.grids[n];
  G={mask:g.mask,slots:g.slots,sol:Array(81).fill(''),of:Array.from({length:81},()=>({}))};
  g.slots.forEach((s,i)=>s.cells.forEach((c,p)=>{G.sol[c]=s.word[p];G.of[c][s.dir]=i}));
@@ -212,12 +252,13 @@ function openGrid(n){
  defs={};G.slots.forEach((s,k)=>defs[k]=s.def);
  const s=STORE.g[n]||{};
  val=Array(81).fill('');if(s.v)[...s.v].forEach((ch,i)=>{if(ch!=='.'&&!G.mask[i])val[i]=ch});
- rev=new Set(s.r||[]);hideK=new Set(s.h||[]);green=new Set();bad=new Set();kbSlot=-1;act=-1;dir='h';
+ rev=new Set(s.r||[]);hideK=new Set(s.h||[]);aid=new Set(s.a||[]);green=new Set();bad=new Set();wrongPrev=new Set();kbSlot=-1;act=-1;dir='h';
  draw();paintDefs();veil.hidden=true;
  $('b-pick').innerHTML=`<span class="lg">Grille </span>${n+1}<span class="lg"> </span>/<span class="lg"> </span>${DATA.grids.length}`;$('b-pick').setAttribute('aria-label',`Grille ${n+1} sur ${DATA.grids.length}, choisir une grille`);
  const first=ORDER.find(k=>G.slots[k].cells.some(c=>!val[c]));
  goSlot(first===undefined?ORDER[0]:first);
- say(s.d?'Grille déjà terminée.':s.v?'Partie reprise où tu l\'avais laissée.':'Pour effacer une lettre : touche-la deux fois au-dessus du clavier, ou fais-la glisser vers le bas.');
+ errOn=true;tMark=0;tick();
+ say(s.d?`Grille déjà terminée. ${summary(s)}`:s.v?'Partie reprise où tu l\'avais laissée.':'Pour effacer une lettre : touche-la deux fois au-dessus du clavier, ou fais-la glisser vers le bas.');
  save();
 }
 function nextGrid(){
@@ -225,12 +266,71 @@ function nextGrid(){
  for(let q=1;q<=N;q++){const n=(gi+q)%N;if(!(STORE.g[n]&&STORE.g[n].d)){openGrid(n);return}}
  say('Toutes les grilles sont terminées, bravo !',true);
 }
+// Statistiques. Indices = cases révélées + mots révélés + claviers réduits.
+function hintsOf(s){
+ if(s.hc==null&&s.w==null)return (s.r||[]).length+(s.h||[]).length; // parties d'avant la version 8
+ return (s.hc||0)+(s.w||0)+(s.h||[]).length;
+}
+function fmtT(sec){
+ if(!sec)return '—';sec=Math.round(sec);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),r=sec%60;
+ return h?`${h} h ${String(m).padStart(2,'0')}`:m?`${m} min ${String(r).padStart(2,'0')}`:`${r} s`;
+}
+function summary(s){
+ const h=hintsOf(s),e=s.e||0,out=[];
+ if(s.t)out.push(fmtT(s.t));
+ out.push(h?`${h} indice${h>1?'s':''}`:'sans indice');
+ if(s.e!=null||s.c)out.push(e?`${e} erreur${e>1?'s':''}`:'sans erreur');
+ return out.join(' · ');
+}
+const fr=x=>x.toLocaleString('fr-FR',{maximumFractionDigits:1});
+const dayKey=ms=>{const d=new Date(ms);return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`};
+function renderStats(){
+ const N=DATA.grids.length,E=DATA.grids.map((_,n)=>STORE.g[n]).map((s,n)=>({n,s:s||{}}));
+ const done=E.filter(x=>x.s.d),wip=E.filter(x=>!x.s.d&&x.s.v&&/[A-Z]/.test(x.s.v));
+ const el=$('stats');
+ const pct=Math.round(100*done.length/N);
+ let h=`<div class="pbar" role="img" aria-label="${pct} % des grilles terminées"><b style="width:${pct}%"></b></div>
+  <p class="ptxt"><strong>${done.length}</strong> / ${N} grilles terminées${wip.length?` · ${wip.length} en cours`:''}</p>`;
+ if(!done.length){el.innerHTML=h+'<p class="none">Termine une grille pour voir tes statistiques.</p>';return}
+ const timed=done.filter(x=>x.s.t>0),tracked=done.filter(x=>x.s.c);
+ const clean=done.filter(x=>!hintsOf(x.s)).length;
+ const avgT=timed.length?timed.reduce((a,x)=>a+x.s.t,0)/timed.length:0;
+ const best=timed.length?Math.min(...timed.map(x=>x.s.t)):0;
+ const avgH=done.reduce((a,x)=>a+hintsOf(x.s),0)/done.length;
+ const avgE=tracked.length?tracked.reduce((a,x)=>a+(x.s.e||0),0)/tracked.length:null;
+ // Série : jours consécutifs avec au moins une grille terminée, jusqu'à aujourd'hui ou hier.
+ const days=new Set(tracked.map(x=>dayKey(x.s.c)));let streak=0;const d=new Date();
+ if(!days.has(dayKey(d.getTime())))d.setDate(d.getDate()-1);
+ while(days.has(dayKey(d.getTime()))){streak++;d.setDate(d.getDate()-1)}
+ h+=`<div class="kpis">
+  <div><strong>${clean}</strong><span>sans indice (${Math.round(100*clean/done.length)} %)</span></div>
+  <div><strong>${fmtT(avgT)}</strong><span>temps moyen${best?` · record ${fmtT(best)}`:''}</span></div>
+  <div><strong>${fr(avgH)}</strong><span>indices par grille</span></div>
+  <div><strong>${avgE==null?'—':fr(avgE)}</strong><span>erreurs par grille</span></div>
+ </div>`;
+ // Origine des lettres des grilles terminées.
+ let all=0,rv=0,ai=0;
+ for(const x of done){const g=DATA.grids[x.n];const L=g.mask.filter(m=>!m).length;all+=L;const r=new Set(x.s.r||[]);rv+=r.size;ai+=(x.s.a||[]).filter(c=>!r.has(c)).length}
+ const me=all-rv-ai,P=v=>Math.round(1000*v/all)/10;
+ h+=`<h3>Lettres des grilles terminées</h3>
+  <div class="stack" role="img" aria-label="${P(me)} % trouvées seul, ${P(ai)} % avec le clavier réduit, ${P(rv)} % révélées"><i class="me" style="width:${P(me)}%"></i><i class="ai" style="width:${P(ai)}%"></i><i class="rv" style="width:${P(rv)}%"></i></div>
+  <ul class="leg"><li><b class="me"></b>Trouvées seul ${fr(P(me))} %</li><li><b class="ai"></b>Avec le clavier réduit ${fr(P(ai))} %</li><li><b class="rv"></b>Révélées ${fr(P(rv))} %</li></ul>`;
+ const recent=tracked.slice().sort((a,b)=>b.s.c-a.s.c).slice(0,8);
+ if(recent.length){
+  const maxT=Math.max(...recent.map(x=>x.s.t||0),1);
+  h+=`<h3>Dernières grilles terminées${streak?` · série de ${streak} jour${streak>1?'s':''}`:''}</h3><ol class="recent">`+
+   recent.map(x=>`<li data-g="${x.n}"><span>Grille ${x.n+1}</span><div class="bar"><i style="width:${Math.max(3,Math.round(100*(x.s.t||0)/maxT))}%"></i></div><em>${summary(x.s)}</em></li>`).join('')+'</ol>';
+ }
+ el.innerHTML=h;
+}
 function openPick(){
  if(!DATA)return;
  const N=DATA.grids.length;let done=0;
  $('gl').innerHTML=DATA.grids.map((_,n)=>{const s=STORE.g[n]||{};if(s.d)done++;const wip=!s.d&&s.v&&/[A-Z]/.test(s.v);
-  return `<button type="button" data-g="${n}" class="${n===gi?'cur ':''}${s.d?'done':wip?'wip':''}" aria-label="Grille ${n+1}${s.d?', terminée':wip?', commencée':''}">${n+1}</button>`}).join('');
- $('p-sum').textContent=`${done} grille(s) terminée(s) sur ${N}. Les grilles commencées ont un point bleu.`;
+  const star=s.d&&!hintsOf(s);
+  return `<button type="button" data-g="${n}" class="${n===gi?'cur ':''}${s.d?'done':wip?'wip':''}${star?' star':''}" aria-label="Grille ${n+1}${s.d?(star?', terminée sans indice':', terminée'):wip?', commencée':''}">${n+1}</button>`}).join('');
+ $('p-sum').textContent=`En vert : terminées, ★ sans indice. Point bleu : commencées.`;
+ renderStats();
  $('pick').hidden=false;$('p-back').focus();
 }
 function draw(){
@@ -264,8 +364,11 @@ function select(i,d){
 }
 function goSlot(k){const s=G.slots[k];select(s.cells.find(c=>!val[c])??s.cells[0],s.dir)}
 function evalWords(){
- green=new Set();bad=new Set();const red=[];
- G.slots.forEach(s=>{if(!s.cells.every(c=>val[c]))return;if(s.cells.every(c=>val[c]===G.sol[c]))s.cells.forEach(c=>green.add(c));else red.push(s)});
+ green=new Set();bad=new Set();const red=[],wrong=new Set();
+ G.slots.forEach((s,k)=>{if(!s.cells.every(c=>val[c]))return;if(s.cells.every(c=>val[c]===G.sol[c]))s.cells.forEach(c=>green.add(c));else{red.push(s);wrong.add(k)}});
+ // Chaque mot validé faux compte une erreur (une seule fois tant qu'il reste faux).
+ if(errOn)for(const k of wrong)if(!wrongPrev.has(k))st().e=(st().e||0)+1;
+ wrongPrev=wrong;
  red.forEach(s=>s.cells.forEach(c=>{if(!green.has(c)&&!rev.has(c))bad.add(c)}));
 }
 const locked=i=>green.has(i)||rev.has(i);
@@ -276,7 +379,8 @@ function paint(){
  gridEl.querySelectorAll('.L').forEach(el=>{const i=+el.dataset.i;
   el.firstChild.textContent=val[i];
   el.classList.toggle('on',on.has(i));el.classList.toggle('act',i===act);
-  el.classList.toggle('rev',rev.has(i));el.classList.toggle('bad',bad.has(i));el.classList.toggle('good',green.has(i))});
+  el.classList.toggle('rev',rev.has(i));el.classList.toggle('bad',bad.has(i));el.classList.toggle('good',green.has(i));
+  el.classList.toggle('hint',rev.has(i));el.classList.toggle('aid',aid.has(i)&&!rev.has(i)&&!!val[i])});
  gridEl.querySelectorAll('.d').forEach(el=>el.classList.toggle('sel',+el.dataset.s===k));
  if(k!==undefined){
   // Mise à jour sur place : remplacer les lettres en plein geste ferait zoomer Safari au double tap.
@@ -329,16 +433,17 @@ function type(ch){
  if(!G||act<0)return;
  if(locked(act)){const c=G.slots[slotOf(act,dir)].cells,t=c.find(x=>!locked(x)&&!val[x])??c.find(x=>!locked(x));if(t===undefined){advance();return}act=t}
  val[act]=ch;bad.delete(act);rev.delete(act);
+ if(hideK.has(slotOf(act,dir)))aid.add(act);else aid.delete(act);
  advance();checkDone();
 }
 function del(){
  if(!G||act<0)return;
- if(val[act]&&!locked(act)){val[act]='';paint();return}
+ if(val[act]&&!locked(act)){val[act]='';aid.delete(act);paint();return}
  const c=G.slots[slotOf(act,dir)].cells;
- for(let p=c.indexOf(act)-1;p>=0;p--){const i=c[p];if(locked(i))continue;val[i]='';select(i);return}
+ for(let p=c.indexOf(act)-1;p>=0;p--){const i=c[p];if(locked(i))continue;val[i]='';aid.delete(i);select(i);return}
 }
 function checkDone(){
- if(val.every((v,i)=>G.mask[i]||v===G.sol[i])){const first=!st().d;st().d=1;save();if(first)say('Grille terminée, bravo ! Touche ↻ pour la suivante.',true);renderList()}
+ if(val.every((v,i)=>G.mask[i]||v===G.sol[i])){const s=st(),first=!s.d;if(first){tick();s.d=1;s.c=Date.now();tMark=0}save();if(first)say(`Grille terminée, bravo ! ${summary(s)}`,true);renderList()}
 }
 function step(n){
  // Passe à la définition suivante ou précédente dont le mot n'est pas encore juste.
@@ -357,7 +462,7 @@ gridEl.addEventListener('click',e=>{
 });
 kbEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b)type(b.dataset.k)});
 const still=matchMedia('(prefers-reduced-motion: reduce)');
-function eraseCell(c){if(!G||locked(c)||!val[c])return;val[c]='';select(c);}
+function eraseCell(c){if(!G||locked(c)||!val[c])return;val[c]='';aid.delete(c);select(c);}
 function fly(el,from,to,ms){if(still.matches||!el.animate)return Promise.resolve();return el.animate([from,to],{duration:ms,easing:'ease-in'}).finished.catch(()=>{})}
 let drag=null,lastTap={c:-1,t:0};
 dashEl.addEventListener('pointerdown',e=>{
@@ -402,9 +507,9 @@ document.addEventListener('keydown',e=>{
  if(e.key.length===1&&ch.length===1){e.preventDefault();type(ch.toUpperCase())}
 });
 
-$('h-cell').addEventListener('click',()=>{if(!G||act<0||locked(act))return;val[act]=G.sol[act];rev.add(act);bad.delete(act);advance();checkDone()});
-$('h-fix').addEventListener('click',()=>{if(!G||act<0)return;const k=slotOf(act,dir);if(hideK.has(k)){say('Le clavier ne montre déjà que les lettres du mot.');return}hideK.add(k);kbSlot=-1;buildKb();say('Clavier réduit aux lettres du mot.')});
-$('h-word').addEventListener('click',()=>{if(!G||act<0)return;const k=slotOf(act,dir);G.slots[k].cells.forEach(c=>{if(val[c]!==G.sol[c]){val[c]=G.sol[c];rev.add(c);bad.delete(c)}});paint();checkDone();renderList()});
+$('h-cell').addEventListener('click',()=>{if(!G||act<0||locked(act))return;st().hc=(st().hc||0)+1;val[act]=G.sol[act];rev.add(act);bad.delete(act);advance();checkDone()});
+$('h-fix').addEventListener('click',()=>{if(!G||act<0)return;const k=slotOf(act,dir);if(hideK.has(k)){say('Le clavier ne montre déjà que les lettres du mot.');return}hideK.add(k);kbSlot=-1;buildKb();save();say('Clavier réduit aux lettres du mot.')});
+$('h-word').addEventListener('click',()=>{if(!G||act<0)return;const k=slotOf(act,dir);if(!solved(k))st().w=(st().w||0)+1;G.slots[k].cells.forEach(c=>{if(val[c]!==G.sol[c]){val[c]=G.sol[c];rev.add(c);bad.delete(c)}});paint();checkDone();renderList()});
 $('b-new').addEventListener('click',nextGrid);
 $('b-theme').addEventListener('click',()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches,t=dark?'light':'dark';r.dataset.theme=t;try{localStorage.setItem('mf-theme',t)}catch(e){}});
 
@@ -428,6 +533,7 @@ listEl.addEventListener('click',e=>{if(e.target.closest('a'))return;const li=e.t
 
 $('b-pick').addEventListener('click',openPick);
 $('p-back').addEventListener('click',()=>{$('pick').hidden=true});
+$('stats').addEventListener('click',e=>{const li=e.target.closest('li[data-g]');if(!li)return;$('pick').hidden=true;openGrid(+li.dataset.g)});
 $('gl').addEventListener('click',e=>{const b=e.target.closest('button[data-g]');if(!b)return;$('pick').hidden=true;openGrid(+b.dataset.g)});
 boot();
 }

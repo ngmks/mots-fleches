@@ -6,7 +6,7 @@
 
 Site : https://ngmks.github.io/mots-fleches/
 
-Sur iPhone, ouvre le site dans Safari, puis Partager › **Sur l'écran d'accueil**. Après une première ouverture avec une connexion, le jeu fonctionne sans réseau. La progression de chaque grille est gardée sur l'appareil.
+Sur iPhone, ouvre le site dans Safari, puis Partager › **Sur l'écran d'accueil**. Après une première ouverture avec une connexion, le jeu fonctionne sans réseau. La progression de chaque grille est gardée sur l'appareil, avec des statistiques (temps de jeu, indices, erreurs, lettres trouvées seul ou révélées) dans la liste des grilles. Dans la grille, un triangle orange marque une lettre révélée, un point orange une lettre tapée avec le clavier réduit.
 
 ## Contenu
 
