@@ -20,8 +20,18 @@ Sur iPhone, ouvre le site dans Safari, puis Partager › **Sur l'écran d'accuei
 
 ## Outils
 
+Les outils tournent avec Node.js depuis la racine du dépôt.
+
+- `tools/engine.mjs` : générateur de grilles (disposition par recuit simulé, puis remplissage par contraintes).
 - `tools/similarity.mjs` : mesure la ressemblance entre deux grilles (mots communs, disposition des cases de définition, lettres au même endroit) et vérifie une grille candidate contre celles déjà retenues (`check`).
 - `tools/similarity-report.mjs` : rapport sur toute la collection. `node tools/similarity-report.mjs grids.json`
+- `tools/generate.mjs` : répare (`--fix`) ou agrandit (`--add 20`) la collection en respectant trois règles :
+  1. chaque disposition des cases de définition n'est utilisée qu'une fois ;
+  2. un mot de 4 lettres et plus apparaît dans 3 grilles au plus ;
+  3. deux grilles partagent au plus 2 mots de 4 lettres et plus.
+- `tools/build-grids.mjs` : assemble `grids.json` à partir de `tools/data/` (collection, dictionnaire, définitions). S'il manque des définitions, il les liste dans `tools/data/missing.txt`.
+
+Pour ajouter des grilles : `node tools/generate.mjs --add 20`, compléter `tools/data/definitions.json` si besoin, `node tools/build-grids.mjs`, puis incrémenter les versions (`APP_VERSION` et `VERSION`).
 
 ## Sources
 

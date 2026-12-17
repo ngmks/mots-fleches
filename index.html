@@ -175,7 +175,7 @@ let msgT=0;const say=(t,keep)=>{msgEl.textContent=t;clearTimeout(msgT);if(!keep)
 
 
 // À chaque mise à jour du site, incrémenter APP_VERSION ici et VERSION dans sw.js.
-const APP_VERSION='5 · 16/12/2026';
+const APP_VERSION='6 · 17/12/2026';
 $('ver').textContent=`Version ${APP_VERSION}`;
 let DATA=null,gi=0,STORE={cur:0,g:{}},G=null,KB=[],green=new Set(),hideK=new Set(),kbSlot=-1,act=-1,dir='h',defs={},val=[],rev=new Set(),bad=new Set(),ORDER=[];
 try{const t=localStorage.getItem('mf-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
@@ -186,7 +186,7 @@ function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15
 const st=()=>STORE.g[gi]||(STORE.g[gi]={});
 function save(){
  if(!G)return;
- const s=st();s.v=val.map(x=>x||'.').join('');s.r=[...rev];s.h=[...hideK];
+ const s=st();s.id=DATA.grids[gi].id;s.v=val.map(x=>x||'.').join('');s.r=[...rev];s.h=[...hideK];
  STORE.cur=gi;
  try{localStorage.setItem('mf-store',JSON.stringify(STORE))}catch(e){}
 }
@@ -194,6 +194,11 @@ async function boot(){
  veil.textContent='Chargement des grilles…';
  try{const r=await fetch('grids.json');if(!r.ok)throw 0;DATA=await r.json()}
  catch(e){veil.textContent="Les grilles n'ont pas pu être chargées. Ouvre la page une première fois avec une connexion.";return}
+ // Progression : chaque grille enregistrée porte l'identifiant de sa grille ; celle d'une grille remplacée est oubliée.
+ const reset=new Set(DATA.legacyReset||[]);
+ for(const k of Object.keys(STORE.g)){const n=+k,s=STORE.g[k],g=DATA.grids[n];
+  if(!g||(s.id?s.id!==g.id:reset.has(n)))delete STORE.g[k];else if(!s.id&&g.id)s.id=g.id}
+ try{localStorage.setItem('mf-store',JSON.stringify(STORE))}catch(e){}
  hintBtns.forEach(b=>b.disabled=false);
  openGrid(Math.min(STORE.cur||0,DATA.grids.length-1));
  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
