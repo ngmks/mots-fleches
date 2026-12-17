@@ -18,6 +18,11 @@ Sur iPhone, ouvre le site dans Safari, puis Partager › **Sur l'écran d'accuei
 - `manifest.webmanifest`, `icons/` : installation sur l'écran d'accueil.
 - `fonts/` : polices Roboto et Roboto Condensed (licence OFL, via Fontsource).
 
+## Outils
+
+- `tools/similarity.mjs` : mesure la ressemblance entre deux grilles (mots communs, disposition des cases de définition, lettres au même endroit) et vérifie une grille candidate contre celles déjà retenues (`check`).
+- `tools/similarity-report.mjs` : rapport sur toute la collection. `node tools/similarity-report.mjs grids.json`
+
 ## Sources
 
 - Mots : liste [an-array-of-french-words](https://www.npmjs.com/package/an-array-of-french-words), limitée aux mots courants des listes de fréquence françaises de [@zxcvbn-ts/language-fr](https://www.npmjs.com/package/@zxcvbn-ts/language-fr) :
