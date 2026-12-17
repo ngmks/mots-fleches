@@ -14,7 +14,7 @@ Sur iPhone, ouvre le site dans Safari, puis Partager › **Sur l'écran d'accuei
 - `grids.json` : les 200 grilles, avec leurs mots et leurs définitions.
 - `sw.js` : met le jeu en cache pour le mode hors ligne. En ligne, la page et les grilles sont toujours rechargées depuis le serveur ; hors ligne, la dernière version reçue est utilisée.
 
-À chaque mise à jour, incrémenter `APP_VERSION` dans `index.html` (affichée en bas de l'écran) et `VERSION` dans `sw.js`.
+À chaque mise à jour, incrémenter le même numéro à trois endroits : `APP_VERSION` dans `index.html` (affichée en bas de l'écran), `VERSION` dans `sw.js` et `version.json`. Le jeu lit `version.json` au démarrage, à chaque retour dans l'app et toutes les 30 minutes ; si le numéro publié est plus récent, un bandeau propose de mettre à jour.
 - `manifest.webmanifest`, `icons/` : installation sur l'écran d'accueil.
 - `fonts/` : polices Roboto et Roboto Condensed (licence OFL, via Fontsource).
 
@@ -31,7 +31,7 @@ Les outils tournent avec Node.js depuis la racine du dépôt.
   3. deux grilles partagent au plus 2 mots de 4 lettres et plus.
 - `tools/build-grids.mjs` : assemble `grids.json` à partir de `tools/data/` (collection, dictionnaire, définitions). S'il manque des définitions, il les liste dans `tools/data/missing.txt`.
 
-Pour ajouter des grilles : `node tools/generate.mjs --add 20`, compléter `tools/data/definitions.json` si besoin, `node tools/build-grids.mjs`, puis incrémenter les versions (`APP_VERSION` et `VERSION`).
+Pour ajouter des grilles : `node tools/generate.mjs --add 20`, compléter `tools/data/definitions.json` si besoin, `node tools/build-grids.mjs`, puis incrémenter les versions (`APP_VERSION`, `VERSION` et `version.json`).
 
 ## Sources
 

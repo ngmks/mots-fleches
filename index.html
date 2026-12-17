@@ -71,6 +71,13 @@ body.hmenu #hmenu{transform:none;opacity:1;pointer-events:auto}
   <button id="h-word" type="button" aria-label="Révéler le mot (appui long)" title="Révéler le mot : appui long" disabled><svg viewBox="0 0 24 24"><rect x="2" y="8" width="6" height="8" rx="1"/><rect x="9" y="8" width="6" height="8" rx="1"/><rect x="16" y="8" width="6" height="8" rx="1"/><path d="M5 4.5h14" /><path d="M16 2.5l3 2-3 2"/></svg></button>
  </div>
 </header>
+<style>
+#upd{display:flex;align-items:center;gap:6px;background:var(--hint);color:#fff;padding:4px 6px 4px 14px;font-size:15px}
+#upd[hidden]{display:none}
+#upd .t{flex:1}
+#upd-go{font-weight:600;padding:0 14px;background:rgba(255,255,255,.16)}
+</style>
+<div id="upd" role="status" hidden><span class="t">Nouvelle version disponible</span><button id="upd-go" type="button">Mettre à jour</button><button id="upd-x" type="button" aria-label="Plus tard">✕</button></div>
 
 <style>
 #board{position:relative;width:min(100%,calc(100dvh - 330px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));min-width:min(100%,300px);margin:0 auto;container-type:inline-size}
@@ -224,8 +231,29 @@ const SVG={R:'<path d="M1 5H8M5.5 2.5 8 5 5.5 7.5"/>',D:'<path d="M5 1V8M2.5 5.5
 let msgT=0;const say=(t,keep)=>{msgEl.textContent=t;clearTimeout(msgT);if(!keep)msgT=setTimeout(()=>msgEl.textContent='',4000)};
 
 
-// À chaque mise à jour du site, incrémenter APP_VERSION ici et VERSION dans sw.js.
-const APP_VERSION='11 · 17/12/2026';
+// À chaque mise à jour du site, incrémenter APP_VERSION ici, VERSION dans sw.js et version.json.
+const APP_VERSION='12 · 17/12/2026';
+// Mise à jour : version.json (sur le serveur) donne le numéro publié ; s'il est plus récent, un bandeau propose de recharger.
+const VER_NUM=+APP_VERSION.split(' ')[0];
+let lastCheck=0,dismissed=0;
+async function checkUpdate(force){
+ if(!navigator.onLine||(!force&&Date.now()-lastCheck<60000))return;
+ lastCheck=Date.now();
+ try{
+  const r=await fetch(`version.json?t=${Date.now()}`,{cache:'no-store'});if(!r.ok)return;
+  const v=+(await r.json()).version;
+  if(v>VER_NUM&&v!==dismissed){$('upd').dataset.v=v;$('upd').hidden=false}
+ }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
+setInterval(()=>{if(document.visibilityState==='visible')checkUpdate()},30*60*1000);
+$('upd-go').addEventListener('click',async()=>{
+ if(G)save();
+ $('upd-go').disabled=true;$('upd-go').textContent='Mise à jour…';
+ try{const reg=await navigator.serviceWorker?.getRegistration();await reg?.update()}catch(e){}
+ location.reload();
+});
+$('upd-x').addEventListener('click',()=>{dismissed=+$('upd').dataset.v;$('upd').hidden=true});
 $('ver').textContent=`Version ${APP_VERSION}`;
 let DATA=null,gi=0,STORE={cur:0,g:{}},G=null,KB=[],green=new Set(),hideK=new Set(),kbSlot=-1,act=-1,dir='h',defs={},val=[],rev=new Set(),bad=new Set(),aid=new Set(),ORDER=[],tMark=0,wrongPrev=new Set(),errOn=false;
 try{const t=localStorage.getItem('mf-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
@@ -261,6 +289,7 @@ async function boot(){
  hintBtns.forEach(b=>b.disabled=false);
  openGrid(Math.min(STORE.cur||0,DATA.grids.length-1));
  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+ setTimeout(()=>checkUpdate(true),3000);
 }
 function openGrid(n){
  if(G)save();

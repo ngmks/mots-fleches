@@ -1,6 +1,6 @@
 // Garde le jeu en cache pour qu'il fonctionne sans connexion.
-// À chaque mise à jour du site, incrémenter VERSION ici et APP_VERSION dans index.html.
-const VERSION = 'mf-v11';
+// À chaque mise à jour du site, incrémenter VERSION ici, APP_VERSION dans index.html et version.json.
+const VERSION = 'mf-v12';
 const FILES = [
   './',
   './index.html',
@@ -57,6 +57,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
+  if (url.pathname.endsWith('/version.json')) return; // toujours le réseau : sert à détecter les mises à jour
   const fresh = req.mode === 'navigate' || /\/(index\.html|grids\.json)?$/.test(url.pathname);
   e.respondWith(fresh ? networkFirst(req) : cacheFirst(req));
 });
