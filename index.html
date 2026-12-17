@@ -42,6 +42,7 @@ svg{display:block}
 .hints svg{width:24px;height:24px}
 /* Indices façon Haptic Touch : appui long 0,5 s, le bouton ressort, l'écran se floute, un menu demande confirmation. */
 .hints{position:relative;z-index:9}
+.hints.off{display:none}
 .hints button{position:relative;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:none;transition:transform .18s,box-shadow .18s,background .18s}
 .hints button.press{transform:scale(.92)}
 .hints button.lift{transform:scale(1.3);background:color-mix(in srgb,#fff 22%,var(--hint));box-shadow:0 8px 24px rgba(0,0,0,.45);z-index:2}
@@ -224,7 +225,7 @@ let msgT=0;const say=(t,keep)=>{msgEl.textContent=t;clearTimeout(msgT);if(!keep)
 
 
 // À chaque mise à jour du site, incrémenter APP_VERSION ici et VERSION dans sw.js.
-const APP_VERSION='10 · 17/12/2026';
+const APP_VERSION='11 · 17/12/2026';
 $('ver').textContent=`Version ${APP_VERSION}`;
 let DATA=null,gi=0,STORE={cur:0,g:{}},G=null,KB=[],green=new Set(),hideK=new Set(),kbSlot=-1,act=-1,dir='h',defs={},val=[],rev=new Set(),bad=new Set(),aid=new Set(),ORDER=[],tMark=0,wrongPrev=new Set(),errOn=false;
 try{const t=localStorage.getItem('mf-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
@@ -392,8 +393,15 @@ function evalWords(){
  red.forEach(s=>s.cells.forEach(c=>{if(!green.has(c)&&!rev.has(c))bad.add(c)}));
 }
 const locked=i=>green.has(i)||rev.has(i);
+// Boutons d'indice masqués quand le mot sélectionné est déjà juste ou que la grille est terminée.
+function updateHints(){
+ if(!G)return;
+ const k=act>=0?slotOf(act,dir):undefined,s=STORE.g[gi]||{};
+ $('h-word').closest('.hints').classList.toggle('off',!!s.d||(k!==undefined&&solved(k)));
+}
 function paint(){
  evalWords();
+ queueMicrotask(updateHints);
  queueMicrotask(updateKb);queueMicrotask(save);
  const k=act>=0?slotOf(act,dir):undefined,on=new Set(k!==undefined?G.slots[k].cells:[]);
  gridEl.querySelectorAll('.L').forEach(el=>{const i=+el.dataset.i;
@@ -463,7 +471,7 @@ function del(){
  for(let p=c.indexOf(act)-1;p>=0;p--){const i=c[p];if(locked(i))continue;val[i]='';aid.delete(i);select(i);return}
 }
 function checkDone(){
- if(val.every((v,i)=>G.mask[i]||v===G.sol[i])){const s=st(),first=!s.d;if(first){tick();s.d=1;s.c=Date.now();tMark=0}save();if(first)say(`Grille terminée, bravo ! ${summary(s)}`,true);renderList()}
+ if(val.every((v,i)=>G.mask[i]||v===G.sol[i])){const s=st(),first=!s.d;if(first){tick();s.d=1;s.c=Date.now();tMark=0}save();if(first)say(`Grille terminée, bravo ! ${summary(s)}`,true);updateHints();renderList()}
 }
 function step(n){
  // Passe à la définition suivante ou précédente dont le mot n'est pas encore juste.
