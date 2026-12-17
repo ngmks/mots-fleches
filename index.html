@@ -175,7 +175,7 @@ let msgT=0;const say=(t,keep)=>{msgEl.textContent=t;clearTimeout(msgT);if(!keep)
 
 
 // À chaque mise à jour du site, incrémenter APP_VERSION ici et VERSION dans sw.js.
-const APP_VERSION='6 · 17/12/2026';
+const APP_VERSION='7 · 17/12/2026';
 $('ver').textContent=`Version ${APP_VERSION}`;
 let DATA=null,gi=0,STORE={cur:0,g:{}},G=null,KB=[],green=new Set(),hideK=new Set(),kbSlot=-1,act=-1,dir='h',defs={},val=[],rev=new Set(),bad=new Set(),ORDER=[];
 try{const t=localStorage.getItem('mf-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}

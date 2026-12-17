@@ -1,7 +1,7 @@
 {
   "name": "Mots fléchés",
   "short_name": "Mots fléchés",
-  "description": "100 grilles de mots fléchés 9×9, jouables hors ligne.",
+  "description": "200 grilles de mots fléchés 9×9, jouables hors ligne.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",

@@ -9,6 +9,9 @@ const grids = data('collection.json').grids;
 const orig = new Map(data('dictionary.json'));
 const defs = data('definitions.json');
 const changed = fs.existsSync(new URL('./data/last-changes.json', import.meta.url)) ? data('last-changes.json').changed : [];
+// On garde aussi les grilles remplacées lors des générations précédentes.
+const previous = fs.existsSync(new URL('../grids.json', import.meta.url))
+  ? JSON.parse(fs.readFileSync(new URL('../grids.json', import.meta.url), 'utf8')).legacyReset || [] : [];
 
 const missing = [...new Set(grids.flatMap(g => g.slots.map(s => s.word)))].filter(w => !defs[w]).sort();
 if (missing.length) {
@@ -23,7 +26,7 @@ const id = g => crypto.createHash('sha1').update(g.slots.map(s => s.word).join('
 const out = {
   version: 2,
   // Grilles remplacées depuis la version 1 (dont la progression enregistrée sans identifiant doit être oubliée).
-  legacyReset: changed,
+  legacyReset: [...new Set([...previous, ...changed])].sort((x, y) => x - y),
   grids: grids.map(g => ({
     id: id(g),
     mask: g.mask,
