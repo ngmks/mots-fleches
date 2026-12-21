@@ -232,7 +232,7 @@ let msgT=0;const say=(t,keep)=>{msgEl.textContent=t;clearTimeout(msgT);if(!keep)
 
 
 // À chaque mise à jour du site, incrémenter APP_VERSION ici, VERSION dans sw.js et version.json.
-const APP_VERSION='12 · 17/12/2026';
+const APP_VERSION='13 · 21/12/2026';
 // Mise à jour : version.json (sur le serveur) donne le numéro publié ; s'il est plus récent, un bandeau propose de recharger.
 const VER_NUM=+APP_VERSION.split(' ')[0];
 let lastCheck=0,dismissed=0;
@@ -255,7 +255,7 @@ $('upd-go').addEventListener('click',async()=>{
 });
 $('upd-x').addEventListener('click',()=>{dismissed=+$('upd').dataset.v;$('upd').hidden=true});
 $('ver').textContent=`Version ${APP_VERSION}`;
-let DATA=null,gi=0,STORE={cur:0,g:{}},G=null,KB=[],green=new Set(),hideK=new Set(),kbSlot=-1,act=-1,dir='h',defs={},val=[],rev=new Set(),bad=new Set(),aid=new Set(),ORDER=[],tMark=0,wrongPrev=new Set(),errOn=false;
+let DATA=null,gi=0,STORE={cur:0,g:{}},G=null,KB=[],PICK={},green=new Set(),hideK=new Set(),kbSlot=-1,act=-1,dir='h',defs={},val=[],rev=new Set(),bad=new Set(),aid=new Set(),ORDER=[],tMark=0,wrongPrev=new Set(),errOn=false;
 try{const t=localStorage.getItem('mf-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
 try{const s=JSON.parse(localStorage.getItem('mf-store')||'null');if(s&&s.g)STORE=s}catch(e){}
 gridEl.innerHTML=Array.from({length:81},(_,i)=>`<div class="${(i<9&&i%2==0)||(i%9==0&&(i/9)%2==0)?'sk':'sk2'}"></div>`).join('');
@@ -273,7 +273,7 @@ document.addEventListener('visibilitychange',()=>{if(G)save()});
 function save(){
  if(!G)return;
  tick();
- const s=st();s.id=DATA.grids[gi].id;s.v=val.map(x=>x||'.').join('');s.r=[...rev];s.h=[...hideK];s.a=[...aid];
+ const s=st();s.id=DATA.grids[gi].id;s.v=val.map(x=>x||'.').join('');s.r=[...rev];s.h=[...hideK];s.a=[...aid];s.p=PICK;
  STORE.cur=gi;
  try{localStorage.setItem('mf-store',JSON.stringify(STORE))}catch(e){}
 }
@@ -299,6 +299,7 @@ function openGrid(n){
  g.slots.forEach((s,i)=>s.cells.forEach((c,p)=>{G.sol[c]=s.word[p];G.of[c][s.dir]=i}));
  ORDER=G.slots.map((s,i)=>i).sort((a,b)=>G.slots[a].owner-G.slots[b].owner||(G.slots[a].dir==='h'?-1:1));
  KB=G.slots.map((s,k)=>kbLetters(s.word,rng((n+1)*1000+k)));
+ PICK=(STORE.g[n]||{}).p||{};
  defs={};G.slots.forEach((s,k)=>defs[k]=s.def);
  const s=STORE.g[n]||{};
  val=Array(81).fill('');if(s.v)[...s.v].forEach((ch,i)=>{if(ch!=='.'&&!G.mask[i])val[i]=ch});
@@ -469,7 +470,11 @@ function buildKb(){
 function updateKb(){
  const k=act>=0?slotOf(act,dir):undefined;if(k===undefined||k!==kbSlot)return;
  const T=KB[k],used=new Set(),shown=new Set([...kbEl.querySelectorAll('button')].map(b=>+b.dataset.t));
- for(const c of G.slots[k].cells){const ch=val[c];if(!ch)continue;
+ // D'abord les touches réellement utilisées, puis, pour les lettres venues d'ailleurs (mot croisé, indice), la première qui convient.
+ const pick=PICK[k]||{},rest=[];
+ for(const c of G.slots[k].cells){const ch=val[c],j=pick[c];if(!ch)continue;
+  if(j!==undefined&&T[j]&&T[j].c===ch&&shown.has(j)&&!used.has(j))used.add(j);else rest.push(ch)}
+ for(const ch of rest){
   let j=T.findIndex((t,x)=>shown.has(x)&&!used.has(x)&&t.c===ch&&t.s);
   if(j<0)j=T.findIndex((t,x)=>shown.has(x)&&!used.has(x)&&t.c===ch);
   if(j>=0)used.add(j)}
@@ -486,10 +491,14 @@ function advance(){
  for(let q=1;q<=ORDER.length;q++){const kk=ORDER[(pos+q)%ORDER.length];if(G.slots[kk].cells.some(x=>!val[x])){goSlot(kk);return}}
  paint();
 }
-function type(ch){
+function type(ch,tok){
  if(!G||act<0)return;
  if(locked(act)){const c=G.slots[slotOf(act,dir)].cells,t=c.find(x=>!locked(x)&&!val[x])??c.find(x=>!locked(x));if(t===undefined){advance();return}act=t}
  val[act]=ch;bad.delete(act);rev.delete(act);
+ // Retient quelle touche a servi pour cette case (tok absent : clavier physique).
+ const ks=slotOf(act,dir),pk=PICK[ks]||(PICK[ks]={});
+ for(const c in pk)if(pk[c]===tok||+c===act)delete pk[c];
+ if(tok!==undefined)pk[act]=tok;
  if(hideK.has(slotOf(act,dir)))aid.add(act);else aid.delete(act);
  advance();checkDone();
 }
@@ -517,7 +526,7 @@ gridEl.addEventListener('click',e=>{
  const i=+t.dataset.i;
  if(i===act)select(i,dir==='h'?'v':'h');else select(i);
 });
-kbEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b)type(b.dataset.k)});
+kbEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.classList.contains('used'))type(b.dataset.k,+b.dataset.t)});
 const still=matchMedia('(prefers-reduced-motion: reduce)');
 function eraseCell(c){if(!G||locked(c)||!val[c])return;val[c]='';aid.delete(c);select(c);}
 function fly(el,from,to,ms){if(still.matches||!el.animate)return Promise.resolve();return el.animate([from,to],{duration:ms,easing:'ease-in'}).finished.catch(()=>{})}
