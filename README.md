@@ -22,13 +22,11 @@ Sur iPhone, ouvre le site dans Safari, puis Partager › **Sur l'écran d'accuei
 
 Les outils tournent avec Node.js depuis la racine du dépôt.
 
-- `tools/engine.mjs` : générateur de grilles (disposition par recuit simulé, puis remplissage par contraintes).
-- `tools/similarity.mjs` : mesure la ressemblance entre deux grilles (mots communs, disposition des cases de définition, lettres au même endroit) et vérifie une grille candidate contre celles déjà retenues (`check`).
-- `tools/similarity-report.mjs` : rapport sur toute la collection. `node tools/similarity-report.mjs grids.json`
-- `tools/generate.mjs` : répare (`--fix`) ou agrandit (`--add 20`) la collection en respectant trois règles :
-  1. chaque disposition des cases de définition n'est utilisée qu'une fois ;
-  2. un mot de 4 lettres et plus apparaît dans 3 grilles au plus ;
-  3. deux grilles partagent au plus 2 mots de 4 lettres et plus.
+- `tools/engine.c` : générateur de grilles en C (disposition par recuit simulé, puis remplissage par contraintes). Compilé automatiquement, nécessite gcc.
+- `tools/rules.mjs` : règles anti-répétition. Un mot de 4 lettres et plus n'est pas repris à l'identique ; une famille de mots (ARRET, ARRETA, ARRETEES…) apparaît dans 2 grilles au plus, espacées d'au moins 40 grilles ; les mots de 2 et 3 lettres sont plafonnés et espacés d'au moins 20 grilles. Si aucune grille n'est trouvée, les règles sur les familles sont assouplies (3 grilles, écart de 15).
+- `tools/generate.mjs` : remplace (`--replace 108-200`) ou ajoute (`--add 20`) des grilles en respectant ces règles.
+- `tools/similarity.mjs`, `tools/similarity-report.mjs` : mesure et rapport de ressemblance entre grilles. `node tools/similarity-report.mjs grids.json`
+- `tools/data/families.json` : familles de mots, établies avec les conjugaisons du [Lefff](https://www.npmjs.com/package/french-verbs-lefff).
 - `tools/build-grids.mjs` : assemble `grids.json` à partir de `tools/data/` (collection, dictionnaire, définitions). S'il manque des définitions, il les liste dans `tools/data/missing.txt`.
 
 Pour ajouter des grilles : `node tools/generate.mjs --add 20`, compléter `tools/data/definitions.json` si besoin, `node tools/build-grids.mjs`, puis incrémenter les versions (`APP_VERSION`, `VERSION` et `version.json`).

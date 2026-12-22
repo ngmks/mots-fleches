@@ -1,77 +1,76 @@
-// Génère ou répare la collection de grilles en respectant les règles de ressemblance.
+// Remplace ou ajoute des grilles en évitant les répétitions (règles : tools/rules.mjs).
 //
 // Usage :
-//   node tools/generate.mjs --fix          remplace, à leur place, les grilles qui enfreignent les règles
-//   node tools/generate.mjs --add 20       ajoute 20 grilles à la fin
-// Options : --max-shared 2  --max-word-uses 3  --dry (affiche sans écrire)
-//
-// Règles (vérifiées dans l'ordre de la collection, les premières grilles sont prioritaires) :
-//   1. une disposition des cases de définition n'est jamais utilisée deux fois ;
-//   2. un mot significatif (4 lettres et plus) apparaît au plus dans --max-word-uses grilles ;
-//   3. deux grilles partagent au plus --max-shared mots significatifs.
-// Les règles 1 et 2 sont appliquées pendant la génération, la règle 3 juste après.
-//
+//   node tools/generate.mjs --replace 108-200   remplace ces grilles, sans toucher aux autres
+//   node tools/generate.mjs --add 20            ajoute 20 grilles à la fin
+// Nécessite gcc (le moteur tools/engine.c est compilé au lancement).
 // Écrit tools/data/collection.json, puis lancer : node tools/build-grids.mjs
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import crypto from 'node:crypto';
-import { createEngine } from './engine.mjs';
-import { profile, check, DEFAULTS } from './similarity.mjs';
+import { execFileSync, spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { RULES, allowedWords } from './rules.mjs';
 
-const args = process.argv.slice(2);
-const opt = (name, def) => (args.includes(name) ? +args[args.indexOf(name) + 1] : def);
-const RULES = { maxShared: opt('--max-shared', 2), maxWordUses: opt('--max-word-uses', 3) };
-const ADD = opt('--add', 0), FIX = args.includes('--fix'), DRY = args.includes('--dry');
-const COLLECTION = new URL('./data/collection.json', import.meta.url);
-const DICT = new URL('./data/dictionary.json', import.meta.url);
+const args = process.argv.slice(2), arg = n => (args.includes(n) ? args[args.indexOf(n) + 1] : null);
+const url = f => new URL(`./data/${f}`, import.meta.url), load = f => JSON.parse(fs.readFileSync(url(f), 'utf8'));
+const old = load('collection.json').grids, dict = load('dictionary.json').map(x => x[0]);
+const fam = load('families.json'), defs = load('definitions.json');
 
-const grids = JSON.parse(fs.readFileSync(COLLECTION, 'utf8')).grids;
-const maskKey = g => g.mask.join('');
+const todo = [];
+if (arg('--replace')) { const [a, b] = arg('--replace').split('-').map(Number); for (let i = a; i <= (b || a); i++) todo.push(i - 1); }
+if (arg('--add')) for (let k = 0; k < +arg('--add'); k++) todo.push(old.length + k);
+if (!todo.length) { console.log('Rien à faire : voir l\'usage en tête de fichier.'); process.exit(1); }
 
-// Vérifie une grille contre celles déjà retenues : règles de ressemblance + disposition unique.
-function verdict(g, kept) {
-  const r = check(g, kept, RULES);
-  if (kept.some(k => maskKey(k) === maskKey(g))) r.reasons.unshift('disposition déjà utilisée');
-  return { ok: r.reasons.length === 0, reasons: r.reasons };
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mf-')), exe = path.join(tmp, 'engine');
+execFileSync('gcc', ['-O3', '-march=native', '-w', '-o', exe, fileURLToPath(new URL('./engine.c', import.meta.url)), '-lm']);
+
+const ids = new Map(), keyId = k => (ids.has(k) ? ids.get(k) : (ids.set(k, ids.size + 1), ids.size));
+const grids = old.slice(); for (const i of todo) grids[i] = null;
+// Les anciennes dispositions remplacées restent interdites, pour ne pas les retrouver.
+const masks = new Set(old.map(g => g.mask.join('')));
+
+// Lance une recherche par processeur et garde la première grille trouvée.
+function search(two, three, seconds) {
+  return new Promise(done => {
+    const kids = []; let left = os.cpus().length;
+    for (let n = left; n > 0; n--) {
+      const kid = spawn(exe, [path.join(tmp, 'w'), path.join(tmp, 'm'), String(crypto.randomInt(2 ** 31)), String(seconds), String(two), String(three)], { stdio: ['ignore', 'pipe', 'ignore'] });
+      let out = ''; kid.stdout.on('data', d => { out += d; });
+      kid.on('close', code => { if (code === 0 && out.trim()) { done(out.trim()); kids.forEach(k => k.kill()); } else if (--left === 0) done(''); });
+      kids.push(kid);
+    }
+  });
+}
+async function run(words, two, three, seconds) {
+  fs.writeFileSync(path.join(tmp, 'w'), words.map(w => [w, defs[w] ? 1 : 0, ...(fam[w] || []).slice(0, 6).map(keyId)].join(' ')).join('\n') + '\n');
+  fs.writeFileSync(path.join(tmp, 'm'), [...masks].join('\n') + '\n');
+  const out = await search(two, three, seconds);
+  if (!out) return null;
+  const [mask, ...slots] = out.split(' ');
+  return { mask: [...mask].map(Number), slots: slots.map(s => {
+    const [dir, type, start, owner, word] = s.split(':'), step = dir === 'h' ? 1 : 9;
+    return { cells: [...word].map((_, p) => +start + p * step), dir, owner: +owner, type, word };
+  }) };
 }
 
-// 1. Repère les grilles non conformes.
-const kept = [], bad = [];
-grids.forEach((g, i) => {
-  const v = verdict(g, kept);
-  if (v.ok) kept.push(g); else bad.push(i);
-  if (!v.ok) console.log(`grille ${i + 1} non conforme : ${v.reasons.slice(0, 3).join(' ; ')}`);
-});
-console.log(`${grids.length - bad.length} grilles conformes, ${bad.length} à remplacer.`);
-const todo = [...(FIX ? bad : []), ...Array.from({ length: ADD }, (_, k) => grids.length + k)];
-if (!todo.length || DRY) process.exit(0);
-
-// 2. Génère les remplaçantes, une par une, en tenant compte de tout ce qui est déjà retenu.
-const engine = createEngine();
-engine.build(JSON.parse(fs.readFileSync(DICT, 'utf8')).map(([n]) => n));
-const final = grids.slice();
-for (const i of bad) final[i] = null;
-const retained = () => final.filter(Boolean);
-
+// Reprise après interruption : --resume fichier.jsonl (lignes { i, g } écrites par une exécution précédente).
+if (arg('--resume')) for (const l of fs.readFileSync(arg('--resume'), 'utf8').trim().split('\n')) {
+  const { i, g } = JSON.parse(l); if (!grids[i]) { grids[i] = g; masks.add(g.mask.join('')); fs.appendFileSync(path.join(tmp, 'done.jsonl'), l + '\n'); }
+}
 for (const i of todo) {
-  const t0 = Date.now();
-  for (let attempt = 1; ; attempt++) {
-    const all = retained();
-    const usedMasks = new Set(all.map(maskKey));
-    const uses = new Map();
-    for (const g of all) for (const w of profile(g).words) uses.set(w, (uses.get(w) || 0) + 1);
-    const banned = new Set([...uses].filter(([, n]) => n >= RULES.maxWordUses).map(([w]) => w));
-    const g = engine.generate(crypto.randomInt(2 ** 31), { usedMasks, banned });
-    if (!g) continue;
-    const cand = { mask: g.mask, slots: g.slots };
-    const v = verdict(cand, all);
-    if (!v.ok) { console.log(`  grille ${i + 1}, essai ${attempt} refusé : ${v.reasons[0]}`); continue; }
-    final[i] = cand;
-    console.log(`grille ${i + 1} générée en ${Math.round((Date.now() - t0) / 1000)} s (${attempt} essai(s))`);
-    break;
-  }
-  // Sauvegarde après chaque grille : une grille pas encore remplacée garde provisoirement l'ancienne version.
-  fs.writeFileSync(COLLECTION, '{"grids": [\n' + final.map((g, k) => g || grids[k]).filter(Boolean)
-    .map(g => JSON.stringify(g)).join(',\n') + '\n]}\n');
+  if (grids[i]) continue;
+  const t0 = Date.now(); let g = null, level = '';
+  // Règles strictes d'abord ; assouplies par étapes seulement si aucune grille n'est trouvée.
+  g = await run(allowedWords(dict, grids, i, fam), RULES.maxTwo, RULES.maxThree, 25);
+  if (!g) { level = ' (2 mots de 2 lettres, 5 de 3 lettres)'; g = await run(allowedWords(dict, grids, i, fam), 2, 5, 150); }
+  while (!g) { level = ' (familles : 3 grilles, écart 15)'; g = await run(allowedWords(dict, grids, i, fam, { ...RULES, familyUses: 3, familyGap: 15 }), 2, 5, 60); }
+  grids[i] = g; masks.add(g.mask.join(''));
+  fs.appendFileSync(path.join(tmp, 'done.jsonl'), JSON.stringify({ i, g }) + '\n');   // secours en cas d'interruption
+  console.log(`grille ${i + 1} : ${((Date.now() - t0) / 1000).toFixed(0)} s${level}`);
 }
-console.log(`Collection écrite : ${final.length} grilles. Remplacées ou ajoutées : ${todo.map(i => i + 1).join(', ')}.`);
-fs.writeFileSync(new URL('./data/last-changes.json', import.meta.url), JSON.stringify({ changed: todo }) + '\n');
+fs.writeFileSync(url('collection.json'), '{"grids": [\n' + grids.map(g => JSON.stringify(g)).join(',\n') + '\n]}\n');
+fs.writeFileSync(url('last-changes.json'), JSON.stringify({ changed: todo.filter(i => i < old.length) }) + '\n');
+fs.rmSync(tmp, { recursive: true });
+console.log(`Collection écrite : ${grids.length} grilles.`);
