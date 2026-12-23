@@ -18,6 +18,10 @@ Sur iPhone, ouvre le site dans Safari, puis Partager › **Sur l'écran d'accuei
 - `manifest.webmanifest`, `icons/` : installation sur l'écran d'accueil.
 - `fonts/` : polices Sofia Sans et Sofia Sans Condensed (licence OFL, via Fontsource).
 
+## Compteur d'appareils
+
+Le jeu envoie un seul signal par appareil à [GoatCounter](https://www.goatcounter.com) (compte `mks`, chemin `/mots-fleches`), puis retient dans `localStorage` (`mf-counted`) qu'il est déjà compté. Le total s'affiche en haut de « Mes grilles ». Rien n'est envoyé en dehors de `ngmks.github.io`.
+
 ## Outils
 
 Les outils tournent avec Node.js depuis la racine du dépôt.

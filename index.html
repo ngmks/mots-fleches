@@ -167,7 +167,7 @@ body.fin #end{display:flex}body.fin .clue,body.fin #dash,body.fin #kb,body.fin .
 .recent .bar{height:10px;border-radius:5px;background:var(--soft);overflow:hidden}
 .recent .bar i{display:block;height:100%;border-radius:5px;background:var(--clean)}
 .recent em{grid-column:2;font-style:normal;font-weight:500;font-size:15px;color:var(--mute)}
-#ver{margin:5px 0 0;font-size:14px;line-height:1.2}
+#vis,#ver{margin:5px 0 0;font-size:14px;line-height:1.2}
 [hidden]{display:none!important}
 #list ol{list-style:none;margin:0;padding:0}
 #list li{display:flex;align-items:center;gap:10px;min-height:50px;border-bottom:1px solid var(--hair)}
@@ -228,7 +228,7 @@ body.fin #end{display:flex}body.fin .clue,body.fin #dash,body.fin #kb,body.fin .
 
 <div id="pick" class="scr" hidden>
  <div class="in">
-  <header><div><h2>Mes grilles</h2><p id="ver"></p></div><button id="p-back" class="round" type="button" aria-label="Retour à la grille"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <header><div><h2>Mes grilles</h2><p id="ver"></p><p id="vis" hidden></p></div><button id="p-back" class="round" type="button" aria-label="Retour à la grille"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
   <div id="p-top">
    <button id="p-go" type="button"><span><b id="p-go1"></b><small id="p-go2"></small></span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
    <div class="kpis" id="p-kpis"></div>
@@ -239,7 +239,7 @@ body.fin #end{display:flex}body.fin .clue,body.fin #dash,body.fin #kb,body.fin .
    <div id="gl"></div>
    <ul class="leg" id="p-leg"><li><b class="c1"></b>Sans indice</li><li><b class="c2"></b>Avec indice</li><li><b class="c3"></b>En cours</li><li><b class="c4"></b>À faire</li></ul>
   </div>
-  <div class="sheet" id="v-stats" hidden><div id="stats"></div></div>
+  <div class="sheet" id="v-stats" hidden><div id="stats"></div><p class="none">Le jeu compte une seule fois chaque appareil qui l'ouvre, avec GoatCounter, sans cookie. Il ne lui envoie ni tes réponses ni tes statistiques.</p></div>
  </div>
 </div>
 <div id="list" class="scr" hidden>
@@ -263,7 +263,7 @@ let msgT=0;const say=(t,keep)=>{msgEl.textContent=t;clearTimeout(msgT);if(!keep)
 
 
 // À chaque mise à jour du site, incrémenter APP_VERSION ici, VERSION dans sw.js et version.json.
-const APP_VERSION='17 · 23/12/2026';
+const APP_VERSION='18 · 23/12/2026';
 // Mise à jour : version.json (sur le serveur) donne le numéro publié ; s'il est plus récent, un bandeau propose de recharger.
 const VER_NUM=+APP_VERSION.split(' ')[0];
 let lastCheck=0,dismissed=0;
@@ -312,6 +312,24 @@ function save(){
  STORE.cur=gi;
  try{localStorage.setItem('mf-store',JSON.stringify(STORE))}catch(e){}
 }
+// Compteur d'appareils (GoatCounter) : un seul signal par appareil, retenu dans localStorage une fois reçu.
+const GC='https://mks.goatcounter.com',GC_PATH='/mots-fleches';
+function countDevice(){
+ if(location.hostname!=='ngmks.github.io'||navigator.webdriver)return;
+ try{if(localStorage.getItem('mf-counted'))return;localStorage.setItem('mf-test','1');localStorage.removeItem('mf-test')}catch(e){return}
+ const i=new Image();i.referrerPolicy='no-referrer';
+ i.onload=()=>{try{localStorage.setItem('mf-counted','1')}catch(e){}};
+ i.src=`${GC}/count?p=${encodeURIComponent(GC_PATH)}&t=${encodeURIComponent('Mots fléchés')}&rnd=${Math.random().toString(36).slice(2)}`;
+}
+addEventListener('online',countDevice);
+// Total affiché dans « Mes grilles » ; rien ne s'affiche hors ligne ou si le service ne répond pas.
+let visAt=0;
+async function showDevices(){
+ if(Date.now()-visAt<6e5)return;
+ try{const r=await fetch(`${GC}/counter/${encodeURIComponent(GC_PATH)}.json`);if(!r.ok)return;
+  const n=+String((await r.json()).count).replace(/\D/g,'');if(!n)return;
+  visAt=Date.now();$('vis').textContent=n>1?`${n.toLocaleString('fr-FR')} appareils ont ouvert le jeu`:'1 appareil a ouvert le jeu';$('vis').hidden=false}catch(e){}
+}
 async function boot(){
  veil.textContent='Chargement des grilles…';
  try{const r=await fetch('grids.json');if(!r.ok)throw 0;DATA=await r.json()}
@@ -325,6 +343,7 @@ async function boot(){
  openGrid(Math.min(STORE.cur||0,DATA.grids.length-1));
  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
  setTimeout(()=>checkUpdate(true),3000);
+ setTimeout(countDevice,2000);
 }
 function openGrid(n){
  if(G)save();
@@ -440,7 +459,7 @@ function openPick(){
  if(n>=0){const f=foundIn(n),w=isWip(s);$('p-go').dataset.g=n;
   $('p-go1').textContent=`${w?'Reprendre':'Jouer'} la grille ${n+1}`;
   $('p-go2').textContent=w?`${f} ${plural(f,'mot')} ${plural(f,'trouvé')} sur ${DATA.grids[n].slots.length}`:`${DATA.grids[n].slots.length} mots à trouver`}
- $('pick').hidden=false;$('pick').scrollTop=0;$('p-back').focus({preventScroll:true});
+ $('pick').hidden=false;$('pick').scrollTop=0;showDevices();$('p-back').focus({preventScroll:true});
 }
 function draw(){
  const RANK={R:0,RD:1,DR:2,D:3},TOP={R:15,RD:9},half={},own={};
