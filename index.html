@@ -68,7 +68,7 @@ svg{display:block}
 .lock .ar{stroke:var(--good)}.act .ar{stroke:var(--dark)}
 .ar.R{left:0}.ar.D{top:0;left:2%}.ar.D.mid{left:35%}.ar.DR{top:0;left:0}.ar.RD{left:0}
 .C{display:flex;flex-direction:column;gap:1px}
-.d{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 1px;background:var(--clue);color:var(--clue-ink);font:700 11px/1 "Sofia Sans Condensed","Sofia Sans",sans-serif;overflow:hidden;hyphens:auto;-webkit-hyphens:auto;cursor:pointer}
+.d{flex:1;min-height:0;display:flex;align-items:safe center;justify-content:center;text-align:center;padding:0 1px;background:var(--clue);color:var(--clue-ink);font:700 11px/1 "Sofia Sans Condensed","Sofia Sans",sans-serif;overflow:hidden;hyphens:auto;-webkit-hyphens:auto;cursor:pointer}
 .d.sel{background:var(--accent);color:var(--dark)}
 .sk{background:var(--clue)}.sk2{background:var(--cell)}
 #veil{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:color-mix(in srgb,var(--field) 88%,transparent);font-size:17px;border-radius:12px}
@@ -263,7 +263,7 @@ let msgT=0;const say=(t,keep)=>{msgEl.textContent=t;clearTimeout(msgT);if(!keep)
 
 
 // À chaque mise à jour du site, incrémenter APP_VERSION ici, VERSION dans sw.js et version.json.
-const APP_VERSION='16 · 23/12/2026';
+const APP_VERSION='17 · 23/12/2026';
 // Mise à jour : version.json (sur le serveur) donne le numéro publié ; s'il est plus récent, un bandeau propose de recharger.
 const VER_NUM=+APP_VERSION.split(' ')[0];
 let lastCheck=0,dismissed=0;
@@ -459,7 +459,7 @@ function paintDefs(){
  fitAll();showCur();
 }
 function fitOne(el){const cw=gridEl.clientWidth/9;let s=Math.max(8,Math.min(15,cw*.26));el.style.fontSize=s+'px';
- while(s>6&&(el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1)){s-=.5;el.style.fontSize=s+'px'}}
+ while(s>6&&(el.scrollHeight>el.clientHeight||el.scrollWidth>el.clientWidth+1)){s-=.5;el.style.fontSize=s+'px'}}
 function fitAll(){gridEl.querySelectorAll('.d').forEach(fitOne)}
 let rT=0;const ro=new ResizeObserver(()=>{clearTimeout(rT);rT=setTimeout(()=>{if(G)fitAll()},120)});ro.observe(gridEl);
 
