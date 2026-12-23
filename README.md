@@ -6,7 +6,7 @@
 
 Site : https://ngmks.github.io/mots-fleches/
 
-Sur iPhone, ouvre le site dans Safari, puis Partager › **Sur l'écran d'accueil**. Après une première ouverture avec une connexion, le jeu fonctionne sans réseau. La progression de chaque grille est gardée sur l'appareil, avec des statistiques (temps de jeu, indices, erreurs, lettres trouvées seul ou révélées) dans la liste des grilles. Dans la grille, un triangle orange marque une lettre révélée, un point orange une lettre tapée avec le clavier réduit. Les indices s'utilisent par un appui long sur leur bouton, puis une confirmation dans le menu qui s'ouvre.
+Sur iPhone, ouvre le site dans Safari, puis Partager › **Sur l'écran d'accueil**. Après une première ouverture avec une connexion, le jeu fonctionne sans réseau. La progression de chaque grille est gardée sur l'appareil, avec des statistiques (temps de jeu, indices, erreurs, lettres trouvées seul ou révélées) dans la liste des grilles. Dans la grille, un triangle orange marque une lettre révélée, un point orange une lettre posée après « Trier ». Les indices s'utilisent par un appui long sur leur bouton, puis une confirmation. Un appui sur une lettre au-dessus du clavier l'enlève ; un appui sur la barre jaune ouvre la liste des définitions.
 
 ## Contenu
 
@@ -14,9 +14,9 @@ Sur iPhone, ouvre le site dans Safari, puis Partager › **Sur l'écran d'accuei
 - `grids.json` : les 200 grilles, avec leurs mots et leurs définitions.
 - `sw.js` : met le jeu en cache pour le mode hors ligne. En ligne, la page et les grilles sont toujours rechargées depuis le serveur ; hors ligne, la dernière version reçue est utilisée.
 
-À chaque mise à jour, incrémenter le même numéro à trois endroits : `APP_VERSION` dans `index.html` (affichée en bas de l'écran), `VERSION` dans `sw.js` et `version.json`. Le jeu lit `version.json` au démarrage, à chaque retour dans l'app et toutes les 30 minutes ; si le numéro publié est plus récent, un bandeau propose de mettre à jour.
+À chaque mise à jour, incrémenter le même numéro à trois endroits : `APP_VERSION` dans `index.html` (affichée en haut de « Mes grilles »), `VERSION` dans `sw.js` et `version.json`. Le jeu lit `version.json` au démarrage, à chaque retour dans l'app et toutes les 30 minutes ; si le numéro publié est plus récent, un bandeau propose de mettre à jour.
 - `manifest.webmanifest`, `icons/` : installation sur l'écran d'accueil.
-- `fonts/` : polices Roboto et Roboto Condensed (licence OFL, via Fontsource).
+- `fonts/` : polices Sofia Sans et Sofia Sans Condensed (licence OFL, via Fontsource).
 
 ## Outils
 

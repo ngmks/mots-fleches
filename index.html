@@ -4,235 +4,266 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Mots fléchés</title>
-<meta name="theme-color" content="#262626">
+<meta name="theme-color" content="#12606b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Mots fléchés">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/icon-192.png">
+<link rel="preload" href="fonts/sofia-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face{font-family:"Roboto";font-weight:400;font-display:swap;src:url(fonts/roboto-latin-400-normal.woff2) format("woff2")}
-@font-face{font-family:"Roboto";font-weight:500 700;font-display:swap;src:url(fonts/roboto-latin-500-normal.woff2) format("woff2")}
-@font-face{font-family:"Roboto Condensed";font-weight:500;font-display:swap;src:url(fonts/roboto-condensed-latin-500-normal.woff2) format("woff2")}
-:root{color-scheme:light dark;--bg:light-dark(#f2f2f5,#141414);--bar:light-dark(#fff,#262626);--ink:light-dark(#141414,#f2f2f2);--line:light-dark(#9a9aa3,#2a2a2a);--cell:light-dark(#fff,#595962);--clue:light-dark(#dcdce4,#121212);--on:light-dark(#bcd3f2,#5277a8);--act:light-dark(#7fa7e0,#7c9fd0);--sel:light-dark(#b9bcef,#3f4383);--hint:light-dark(#3f4383,#3f4383);--key:light-dark(#fff,#3a3a3c);--mute:light-dark(#6b6b73,#a1a1a8);--bad:light-dark(#d92d33,#ff7a7a);--good:light-dark(#16803a,#6fe08a);--rev:light-dark(#2f5fb3,#a9c8ff);--mark:light-dark(#c46a00,#f5a524)}
+@font-face{font-family:"Sofia Sans";font-weight:1 1000;font-display:swap;src:url(fonts/sofia-sans-latin-wght-normal.woff2) format("woff2")}
+@font-face{font-family:"Sofia Sans Condensed";font-weight:1 1000;font-display:swap;src:url(fonts/sofia-sans-condensed-latin-wght-normal.woff2) format("woff2")}
+/* Tapis de jeu : fond bleu canard, lettres en jetons, jaune = là où l'on joue, vert = verrouillé. */
+:root{color-scheme:light dark;
+--field:light-dark(#12606b,#08262c);--on-field:light-dark(#fff,#e4f1f1);--track:light-dark(#0c4a53,#143d45);
+--accent:light-dark(#ffd23f,#f2c230);--dark:#10292e;
+--cell:light-dark(#fff,#1d4f58);--ink:light-dark(#10292e,#f2fafa);--clue:light-dark(#cfe7e8,#0d363e);--clue-ink:light-dark(#0b3a42,#d5eaea);--word:light-dark(#fff0b0,#5b5a2c);
+--tile:light-dark(#fff,#24565f);--edge:light-dark(#a9c9cc,#0f3740);
+--good:light-dark(#fff,#06281a);--good-bg:light-dark(#14613a,#8fdcaa);--good-mark:light-dark(#ffb27a,#b8420f);
+--bad:light-dark(#b92a20,#ffaa9e);--mark:light-dark(#e8702a,#f08a4b);
+--sheet:light-dark(#fff,#0f363e);--soft:light-dark(#e2eeef,#1b4a53);--mute:light-dark(#48666b,#a9c6c9);--hair:light-dark(#cfe0e2,#24505a);
+--clean:light-dark(#12606b,#8fdcaa);--clean-ink:light-dark(#fff,#06281a);--aided:light-dark(#b5dadd,#2f6d72);--aided-ink:light-dark(#0b3a42,#fff);
+--safe-t:env(safe-area-inset-top);--safe-b:env(safe-area-inset-bottom);--gap:10px;--key:48px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-html{touch-action:manipulation}
+html{background:var(--field);touch-action:manipulation}
 #grid,#grid *,#dash,#kb,#kb button,.clue,.top{touch-action:manipulation}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Roboto",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-width:44px;min-height:44px;border-radius:10px;touch-action:manipulation}
-button:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+body{margin:0;background:var(--field);color:var(--on-field);font:500 16px/1.35 "Sofia Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;min-width:44px;min-height:44px;touch-action:manipulation}
+button:focus-visible,a:focus-visible,label:focus-within{outline:3px solid var(--accent);outline-offset:2px}
 svg{display:block}
-#app{max-width:600px;margin:0 auto;min-height:100%;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:flex;flex-direction:column;background:var(--bg)}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;margin:auto;flex:none}
+.round{width:44px;height:44px;border-radius:22px;background:var(--track);color:var(--on-field);flex:none}
+.big{display:grid;place-items:center;width:100%;min-height:56px;border-radius:28px;background:var(--accent);color:var(--dark);font-size:19px;font-weight:800}
+.plain{display:grid;place-items:center;width:100%;min-height:46px;font-size:17px;font-weight:700}
+#app{max-width:560px;margin:0 auto;min-height:100dvh;padding:calc(var(--safe-t) + 4px) calc(8px + env(safe-area-inset-right)) calc(var(--safe-b) + 8px) calc(8px + env(safe-area-inset-left));display:flex;flex-direction:column;gap:var(--gap)}
+
+.top{display:flex;align-items:center;gap:12px;padding:0 4px;height:46px;flex:none}
+.top h1{margin:0;font-size:20px}
+#b-pick{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:700;white-space:nowrap}
+.prog{flex:1;display:flex;flex-direction:column;align-items:flex-end;gap:5px;font-size:14px;line-height:1.2;font-weight:600}
+.prog div{width:100%;max-width:128px;height:6px;border-radius:3px;background:var(--track);overflow:hidden}
+.prog b{display:block;height:100%;width:0;background:var(--accent);border-radius:3px;transition:width .3s}
+:root[data-dark] .moon,:root:not([data-dark]) .sun{display:none}
+
+#board{position:relative;flex:none;width:min(100%,calc(100dvh - var(--rest) - var(--safe-t) - var(--safe-b)));min-width:min(100%,300px);margin:0 auto;container-type:inline-size;--rest:374px}
+#grid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:2px;border-radius:12px;overflow:hidden}
+#grid>*{aspect-ratio:1;position:relative}
+.L{background:var(--cell);display:grid;place-items:center;font:800 6.2cqi/1 "Sofia Sans",sans-serif;color:var(--ink);cursor:pointer;user-select:none;-webkit-user-select:none}
+.L.on{background:var(--word)}
+.L.bad,#dash .bad{color:var(--bad)}
+.L.lock{background:var(--good-bg);color:var(--good);cursor:default}
+.L.lock.on{box-shadow:inset 0 0 0 3px var(--accent)}
+.L.act{background:var(--accent);color:var(--dark);box-shadow:none}
+/* Indices : triangle = lettre dévoilée, point = lettre posée après « Trier » */
+.hint::before,.aid::before{content:"";position:absolute;pointer-events:none;background:var(--mark)}
+.lock::before{background:var(--good-mark)}.L.act::before{background:#c2500f}
+.hint::before{top:0;right:0;width:28%;aspect-ratio:1;clip-path:polygon(0 0,100% 0,100% 100%)}
+.aid::before{top:9%;right:9%;width:17%;aspect-ratio:1;border-radius:50%}
+.ar{position:absolute;width:30%;height:30%;fill:none;stroke:var(--clue-ink);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.lock .ar{stroke:var(--good)}.act .ar{stroke:var(--dark)}
+.ar.R{left:0}.ar.D{top:0;left:2%}.ar.D.mid{left:35%}.ar.DR{top:0;left:0}.ar.RD{left:0}
+.C{display:flex;flex-direction:column;gap:1px}
+.d{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 1px;background:var(--clue);color:var(--clue-ink);font:700 11px/1 "Sofia Sans Condensed","Sofia Sans",sans-serif;overflow:hidden;hyphens:auto;-webkit-hyphens:auto;cursor:pointer}
+.d.sel{background:var(--accent);color:var(--dark)}
+.sk{background:var(--clue)}.sk2{background:var(--cell)}
+#veil{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:color-mix(in srgb,var(--field) 88%,transparent);font-size:17px;border-radius:12px}
+
+.clue{display:flex;align-items:stretch;height:64px;flex:none;border-radius:12px;background:var(--accent);color:var(--dark)}
+.clue>button{width:48px;flex:none}
+#b-list{flex:1;width:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#ctext{font-size:21px;line-height:1.05;font-weight:800}#ctext.long{font-size:18px}
+#cmeta{display:flex;align-items:center;gap:6px;font-size:14px;line-height:1.3;font-weight:600}
+#cmeta svg{width:15px;height:15px;stroke-width:3}
+#dash{display:flex;justify-content:center;gap:5px;height:46px;flex:none;user-select:none;-webkit-user-select:none}
+#dash span{position:relative;overflow:hidden;flex:0 1 40px;display:grid;place-items:center;border-radius:8px;border:2px solid transparent;background:var(--track);font:800 26px/1 "Sofia Sans",sans-serif;color:var(--ink);cursor:pointer;touch-action:manipulation}
+#dash .full{background:var(--tile)}
+#dash .lock{background:var(--good-bg);color:var(--good);cursor:default}
+#dash .act{border-color:var(--accent)}
+#dash i{font-style:normal;display:block}
+#dash .hint::before{width:16px;top:-2px;right:-2px}#dash .aid::before{width:8px;top:3px;right:3px}
+
+#kb{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(2,var(--key));gap:8px 6px;padding:0 4px 4px;flex:none}
+#kb button{min-width:0;min-height:0;border-radius:9px;background:var(--tile);color:var(--ink);box-shadow:0 4px 0 var(--edge);font-size:25px;line-height:1;font-weight:800;transition:opacity .18s,transform .18s}
+#kb button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}
+#kb button.used{opacity:0;transform:scale(.5);pointer-events:none}
+#kb.off{visibility:hidden}
+
+/* Indices : appui long 0,5 s, le bouton ressort, l'écran se floute, une feuille demande confirmation. */
+.hints{margin-top:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0 4px;flex:none;position:relative;z-index:9}
+.hints.off{visibility:hidden}
+body:not(.hmenu) .hints{z-index:auto}
+.hints button{display:flex;align-items:center;justify-content:center;gap:6px;height:48px;border-radius:24px;background:var(--track);color:var(--on-field);font-size:15px;font-weight:700;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:none;transition:transform .18s,box-shadow .18s,opacity .18s}
+.hints .ic{width:20px;height:20px;stroke-width:2.2;margin:0}
+.hints button:disabled{opacity:.5}
+.hints button.press{transform:scale(.92)}
+.hints button.lift{transform:scale(1.12);box-shadow:0 8px 24px rgba(0,0,0,.45)}
+#hveil{position:fixed;inset:0;z-index:8;background:rgba(4,25,30,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .2s}
+#hmenu{position:fixed;z-index:10;left:12px;right:12px;bottom:calc(var(--safe-b) + 12px);max-width:480px;margin:0 auto;padding:22px 20px 12px;border-radius:24px;background:var(--sheet);color:var(--ink);transform:translateY(calc(100% + 60px));visibility:hidden;transition:transform .25s cubic-bezier(.2,.9,.3,1),visibility .25s}
+body.hmenu #hveil{opacity:1;pointer-events:auto}
+body.hmenu #hmenu{transform:none;visibility:visible}
+#hmenu h2{margin:0 0 6px;font-size:25px;line-height:1.1;font-weight:800}
+#hmenu p{margin:0;font-size:17px}#hm-def{color:var(--mute)}
+#hmenu label{position:relative;margin:18px 0 4px;cursor:pointer}
+#hmenu input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+
+#end{display:none;flex:1;flex-direction:column;gap:14px;border-radius:20px;background:var(--sheet);color:var(--ink);padding:22px 20px 10px}
+body.fin #end{display:flex}body.fin .clue,body.fin #dash,body.fin #kb,body.fin .hints{display:none}
+#end h2{margin:0;font-size:32px;line-height:1;font-weight:800}
+#end p{margin:0;font-size:17px}#end p:empty{display:none}
+#end .go{margin-top:auto}
+#end .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.kpis strong{display:block;font-size:26px;line-height:1.1;font-weight:800;white-space:nowrap}
+.kpis span{font-size:15px;line-height:1.25;font-weight:600}
+
+#msg{position:fixed;z-index:5;top:calc(var(--safe-t) + 4px);left:12px;right:12px;max-width:536px;margin:0 auto;min-height:46px;display:grid;place-items:center;padding:6px 16px;border-radius:14px;background:var(--dark);color:#fff;text-align:center;font-weight:600;line-height:1.25;pointer-events:none;transition:opacity .2s,transform .2s}
+#msg:empty{opacity:0;transform:translateY(-12px)}
+#upd{position:fixed;z-index:11;top:calc(var(--safe-t) + 4px);left:8px;right:8px;max-width:544px;margin:0 auto;display:flex;align-items:center;gap:6px;background:var(--accent);color:var(--dark);border-radius:14px;padding:4px 4px 4px 16px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+#upd[hidden]{display:none}
+#upd .t{flex:1}
+#upd-go{padding:0 16px;border-radius:22px;background:var(--dark);color:#fff}
+
+/* Écrans « Mes grilles » et « Définitions » */
+.scr{position:fixed;inset:0;z-index:6;overflow:auto;overscroll-behavior:contain;background:linear-gradient(var(--field) 50%,var(--sheet) 50%)}
+.scr[hidden]{display:none}
+.scr .in{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;background:var(--field)}
+.scr header{display:flex;align-items:center;justify-content:space-between;padding:calc(var(--safe-t) + 8px) 16px 14px}
+.scr h2{margin:0;font-size:32px;line-height:1;font-weight:800}
+.sheet{flex:1;background:var(--sheet);color:var(--ink);border-radius:24px 24px 0 0;padding:0 16px calc(var(--safe-b) + 28px)}
+.sheet h3{margin:26px 0 8px;font-size:19px;line-height:1.2;font-weight:800}
+#p-top{padding:0 16px 8px;display:flex;flex-direction:column;gap:14px}
+#p-go{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16px;border-radius:16px;background:var(--accent);color:var(--dark);text-align:left}
+#p-go span{flex:1}#p-go b{display:block;font-size:21px;line-height:1.15;font-weight:800}#p-go small{font-size:16px;font-weight:600}
+#p-stat{align-self:flex-start;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.flt{position:sticky;top:0;z-index:2;display:flex;gap:6px;padding:calc(16px) 0 10px;background:var(--sheet);border-radius:24px 24px 0 0}
+.flt button{padding:0 15px;border-radius:22px;background:var(--soft);font-weight:700}
+.flt button[aria-pressed=true]{background:var(--ink);color:var(--sheet)}
+#gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:7px;padding:4px 0}
+#gl button{height:45px;border-radius:9px;border:2px solid var(--hair);font-size:17px;font-weight:700}
+#gl .clean{background:var(--clean);border-color:var(--clean);color:var(--clean-ink)}
+#gl .aided{background:var(--aided);border-color:var(--aided);color:var(--aided-ink)}
+#gl .wip{background:var(--accent);border-color:var(--accent);color:var(--dark)}
+#gl .cur{outline:3px solid var(--ink);outline-offset:1px}
+.none{margin:16px 0;color:var(--mute)}
+.leg{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;font-weight:600}
+.leg li{display:flex;align-items:center;gap:6px}
+.leg b{width:15px;height:15px;border-radius:4px;border:2px solid transparent;flex:none}
+#p-leg{position:sticky;bottom:0;justify-content:center;margin:10px -16px calc(-28px - var(--safe-b));padding:12px 12px calc(var(--safe-b) + 14px);background:var(--sheet);border-top:1px solid var(--hair)}
+.c1{background:var(--clean)}.c2{background:var(--aided)}.c3{background:var(--accent)}.leg .c4{border-color:var(--mute)}
+.stack{display:flex;height:22px;border-radius:6px;overflow:hidden;background:var(--soft);margin-bottom:10px}
+.stack i{display:block;height:100%}
+.me{background:var(--clean)}.ai{background:#ffb27a}.rv{background:#e8702a}
+.facts{list-style:none;margin:0;padding:0}
+.facts li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--hair)}
+.facts strong{font-weight:800}
+.recent{list-style:none;margin:0;padding:0}
+.recent li{padding:4px 0;border-bottom:1px solid var(--hair)}
+.recent button{width:100%;padding:6px 0;display:grid;grid-template-columns:84px minmax(0,1fr);gap:3px 10px;align-items:center;text-align:left;font-weight:700}
+.recent .bar{height:10px;border-radius:5px;background:var(--soft);overflow:hidden}
+.recent .bar i{display:block;height:100%;border-radius:5px;background:var(--clean)}
+.recent em{grid-column:2;font-style:normal;font-weight:500;font-size:15px;color:var(--mute)}
+#ver{margin:5px 0 0;font-size:14px;line-height:1.2}
+[hidden]{display:none!important}
+#list ol{list-style:none;margin:0;padding:0}
+#list li{display:flex;align-items:center;gap:10px;min-height:50px;border-bottom:1px solid var(--hair)}
+#list li>button{flex:1;display:flex;align-items:center;gap:10px;min-height:50px;text-align:left;font-size:17px;font-weight:600}
+#list li span{flex:1}
+#list li small{font-size:14px;font-weight:600;color:var(--mute);white-space:nowrap}
+#list li.now>button span{font-weight:800}#list li.now{box-shadow:-16px 0 0 var(--accent),16px 0 0 var(--accent);background:var(--accent);color:var(--dark)}#list li.now small{color:inherit}
+#list li.ok small{padding:3px 8px;border-radius:6px;background:var(--good-bg);color:var(--good);font-weight:800}
+#list a{color:inherit;text-underline-offset:3px}
+#list li a{display:grid;align-items:center;min-height:44px;font-size:14px;font-weight:600}
+#list .leg{margin-top:22px}#list .leg .tri{background:var(--mark);clip-path:polygon(0 0,100% 0,100% 100%)}#list .leg .dot{background:var(--mark);border-radius:50%;width:10px;height:10px}
+#list footer{color:var(--mute);font-size:14px;margin-top:18px}
+
+@media(max-height:760px){:root{--gap:7px;--key:42px}.top{height:44px}.clue{height:56px}#ctext{font-size:19px}#ctext.long{font-size:17px}#dash{height:40px}#dash span{font-size:23px}.hints button{height:44px}#board{--rest:328px}#end{padding-top:16px;gap:10px}#end h2{font-size:27px}#end .big{min-height:50px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div id="app">
-
-<style>
-.top{display:flex;align-items:center;gap:2px;padding:6px 8px;background:var(--bar)}
-.top svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin:auto}
-.top h1{font:500 18px "Roboto",sans-serif;margin:0 0 0 6px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hints{display:flex;gap:2px;background:var(--hint);border-radius:12px;padding:2px;color:#fff}
-.hints button:disabled,.top button:disabled{opacity:.4;cursor:default}
-.hints svg{width:24px;height:24px}
-/* Indices façon Haptic Touch : appui long 0,5 s, le bouton ressort, l'écran se floute, un menu demande confirmation. */
-.hints{position:relative;z-index:9}
-.hints.off{display:none}
-.hints button{position:relative;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:none;transition:transform .18s,box-shadow .18s,background .18s}
-.hints button.press{transform:scale(.92)}
-.hints button.lift{transform:scale(1.3);background:color-mix(in srgb,#fff 22%,var(--hint));box-shadow:0 8px 24px rgba(0,0,0,.45);z-index:2}
-#hveil{position:fixed;inset:0;z-index:8;background:color-mix(in srgb,#000 35%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .2s}
-#hmenu{position:fixed;z-index:10;width:min(290px,calc(100vw - 20px));background:light-dark(#fff,#2c2c2e);color:var(--ink);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.45);overflow:hidden;transform-origin:top right;transform:scale(.6);opacity:0;pointer-events:none;transition:transform .2s cubic-bezier(.2,1.4,.4,1),opacity .15s}
-body.hmenu #hveil{opacity:1;pointer-events:auto}
-body.hmenu #hmenu{transform:none;opacity:1;pointer-events:auto}
-#hmenu p{margin:0;padding:12px 14px 4px;font-size:14px;color:var(--mute)}
-#hmenu p+p{padding-top:0;padding-bottom:10px;color:var(--ink)}
-#hmenu label,#hmenu button{display:flex;width:100%;align-items:center;justify-content:space-between;padding:12px 14px;min-height:50px;font-size:17px;border-top:1px solid color-mix(in srgb,var(--ink) 12%,transparent);border-radius:0;text-align:left;cursor:pointer;position:relative}
-#hmenu label{color:var(--mark);font-weight:600}
-#hmenu input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
-.top h1 button{font:inherit;padding:0 8px;min-width:0}
-.top h1 button{white-space:nowrap;text-decoration:underline dotted;text-underline-offset:4px}
-@media(max-width:440px){.top h1 .lg{display:none}}
-@media(max-width:440px){.top h1{flex:1;margin:0}.top h1 button{font-size:16px}.top .sp{display:none}}
-</style>
 <header class="top">
- <button id="b-new" type="button" aria-label="Grille suivante" title="Grille suivante" disabled><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
- <button id="b-list" type="button" aria-label="Liste des définitions" title="Liste des définitions" disabled><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01" stroke-width="3"/></svg></button>
- <button id="b-theme" type="button" aria-label="Thème clair ou sombre" title="Thème clair ou sombre"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
- <h1><button id="b-pick" type="button" aria-label="Choisir une grille">Mots fléchés</button></h1><span class="sp"></span>
- <div class="hints" role="group" aria-label="Indices">
-  <button id="h-cell" type="button" aria-label="Révéler la case (appui long)" title="Révéler la case : appui long" disabled><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 12s2-3.5 5-3.5 5 3.5 5 3.5-2 3.5-5 3.5S7 12 7 12z"/><circle cx="12" cy="12" r="1.2"/></svg></button>
-  <button id="h-fix" type="button" aria-label="Masquer les lettres qui ne sont pas dans le mot (appui long)" title="Masquer les lettres : appui long" disabled><svg viewBox="0 0 24 24"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/></svg></button>
-  <button id="h-word" type="button" aria-label="Révéler le mot (appui long)" title="Révéler le mot : appui long" disabled><svg viewBox="0 0 24 24"><rect x="2" y="8" width="6" height="8" rx="1"/><rect x="9" y="8" width="6" height="8" rx="1"/><rect x="16" y="8" width="6" height="8" rx="1"/><path d="M5 4.5h14" /><path d="M16 2.5l3 2-3 2"/></svg></button>
- </div>
+ <h1><button id="b-pick" type="button" disabled><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="1" y="1" width="9" height="9" rx="2" fill="var(--accent)"/><g fill="currentColor"><rect x="12" y="1" width="9" height="9" rx="2"/><rect x="1" y="12" width="9" height="9" rx="2"/><rect x="12" y="12" width="9" height="9" rx="2"/></g></svg><span id="gname">Mots fléchés</span></button></h1>
+ <div class="prog"><span id="ptext"></span><div aria-hidden="true"><b id="pbar"></b></div></div>
+ <button id="b-theme" class="round" type="button" aria-label="Changer de thème"><svg class="ic moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4 6.8 6.8 0 0 0 20 14.5z"/></svg><svg class="ic sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
 </header>
-<style>
-#upd{display:flex;align-items:center;gap:6px;background:var(--hint);color:#fff;padding:4px 6px 4px 14px;font-size:15px}
-#upd[hidden]{display:none}
-#upd .t{flex:1}
-#upd-go{font-weight:600;padding:0 14px;background:rgba(255,255,255,.16)}
-</style>
-<div id="upd" role="status" hidden><span class="t">Nouvelle version disponible</span><button id="upd-go" type="button">Mettre à jour</button><button id="upd-x" type="button" aria-label="Plus tard">✕</button></div>
-
-<style>
-#board{position:relative;width:min(100%,calc(100dvh - 330px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));min-width:min(100%,300px);margin:0 auto;container-type:inline-size}
-#grid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:2px;background:var(--line);padding:2px}
-#grid>*{aspect-ratio:1;position:relative}
-.L{background:var(--cell);display:grid;place-items:center;font:400 6.4cqi/1 "Roboto",sans-serif;color:var(--ink);cursor:pointer;user-select:none}
-.L.on{background:var(--on)}.L.act{background:var(--act)}
-.L.rev{color:var(--rev);font-weight:500;cursor:default}
-/* Indices : triangle = lettre révélée, point = lettre tapée avec le clavier réduit aux lettres du mot */
-.L.hint::before,.L.aid::before{content:"";position:absolute;pointer-events:none;background:var(--mark)}
-.L.hint::before{top:0;right:0;width:26%;height:26%;clip-path:polygon(0 0,100% 0,100% 100%)}
-.L.aid::before{top:9%;right:9%;width:13%;height:13%;border-radius:50%}.L.bad{color:var(--bad);font-weight:500}.L.good{color:var(--good);font-weight:500;cursor:default}
-.ar{position:absolute;width:30%;height:30%;fill:none;stroke:light-dark(#141414,#0a0a0a);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-.ar.R{left:-1px;top:35%}.ar.D{top:-1px;left:35%}.ar.DR{top:-1px;left:-1px}.ar.RD{top:-1px;left:-1px}
-.C{background:var(--clue);display:flex;flex-direction:column;color:var(--ink)}
-.d{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:1px 2px;font:500 10px/1.08 "Roboto Condensed","Roboto",sans-serif;text-transform:uppercase;letter-spacing:.02em;overflow:hidden;hyphens:auto;-webkit-hyphens:auto;cursor:pointer}
-.d+.d{border-top:1px solid var(--line)}
-.d.sel{background:var(--sel);color:#fff}
-.d:empty::before{content:"…";opacity:.4}
-.sk{background:var(--clue)}.sk2{background:var(--cell)}
-#veil{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:color-mix(in srgb,var(--bg) 82%,transparent);font-size:16px}
-#veil[hidden]{display:none}
-</style>
-<style>
-.d.new{animation:pop .45s ease-out}
-@keyframes pop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
-</style>
 <div id="board">
  <div id="grid" aria-label="Grille de mots fléchés"></div>
- <div id="veil" role="status">Chargement du dictionnaire en ligne…</div>
+ <div id="veil" role="status">Chargement des grilles…</div>
 </div>
-
-<style>
-.clue{display:flex;align-items:center;background:var(--bar);min-height:76px;padding:4px}
-.clue svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;margin:auto}
-#ctext{flex:1;margin:0;text-align:center;font:400 clamp(18px,5.4vw,26px)/1.2 "Roboto",sans-serif}
-#dash{display:flex;justify-content:center;gap:8px;padding:8px 12px 4px;min-height:62px;user-select:none;-webkit-user-select:none}
-#dash span{width:min(40px,10vw);height:54px;display:flex;align-items:flex-end;justify-content:center;border-bottom:5px solid color-mix(in srgb,var(--ink) 30%,transparent);font:500 24px/1.2 "Roboto",sans-serif;touch-action:manipulation;touch-action:none;cursor:grab}
-#dash span.act{border-color:var(--act)}
-#dash i{font-style:normal;display:block;padding-bottom:4px;will-change:transform}
-#dash .good,#dash .rev{cursor:default}#dash .good i{color:var(--good)}#dash .bad i{color:var(--bad)}#dash .rev i{color:var(--rev)}
-#msg{text-align:center;color:var(--mute);font-size:14px;margin:0;min-height:20px;padding:0 12px}
-</style>
 <div class="clue">
- <button id="prev" type="button" aria-label="Définition précédente"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>
- <p id="ctext" aria-live="polite">Une grille arrive.</p>
- <button id="next" type="button" aria-label="Définition suivante"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button>
+ <button id="prev" type="button" aria-label="Définition précédente"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+ <button id="b-list" type="button" aria-haspopup="dialog" disabled><span id="ctext" aria-live="polite">Une grille arrive.</span><span id="cmeta"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><span id="cinfo"></span></span></button>
+ <button id="next" type="button" aria-label="Définition suivante"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
 </div>
-<div id="dash" aria-hidden="true"></div>
-<p id="msg" role="status"></p>
+<div id="dash" role="group" aria-label="Lettres du mot"></div>
+<div id="kb" role="group" aria-label="Clavier"></div>
+<div class="hints" role="group" aria-label="Indices, appui long">
+ <button id="h-cell" type="button" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8.500 16.500 12 7.500l3.500 9M9.800 13.500h4.400"/></svg>La lettre</button>
+ <button id="h-fix" type="button" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6 7.500V19l-4 1.500v-8z"/></svg>Trier</button>
+ <button id="h-word" type="button" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8h6v8H2zM9 8h6v8H9zM16 8h6v8h-6z"/></svg>Le mot</button>
+</div>
+<section id="end" aria-label="Résultat">
+ <h2>Grille terminée</h2>
+ <div class="kpis" id="e-kpis"></div>
+ <p id="e-cmp"></p>
+ <button id="e-next" class="big go" type="button"></button>
+ <div class="two"><button id="e-list" class="plain" type="button">Définitions</button><button id="e-pick" class="plain" type="button">Mes grilles</button></div>
+</section>
+</div>
 
-<style>
-#kb{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;padding:10px 12px 18px}
-#kb button{background:var(--key);height:54px;font:400 28px "Roboto",sans-serif;box-shadow:0 3px 0 color-mix(in srgb,var(--ink) 18%,transparent)}
-#kb button:active{transform:translateY(2px);box-shadow:none}
-#kb button{transition:opacity .18s,transform .18s}
-#kb button.used{opacity:0;transform:scale(.5);pointer-events:none}
-</style>
-<div id="kb" aria-label="Clavier"></div>
+<div id="msg" role="status"></div>
+<div id="upd" role="status" hidden><span class="t">Nouvelle version disponible</span><button id="upd-go" type="button">Mettre à jour</button><button id="upd-x" type="button" aria-label="Plus tard"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <div id="hveil"></div>
-<div id="hmenu" role="dialog" aria-modal="true" aria-labelledby="hm-act">
- <p id="hm-desc"></p><p id="hm-def"></p>
- <label><span id="hm-act"></span><input type="checkbox" switch id="hm-go"><span aria-hidden="true">›</span></label>
- <button type="button" id="hm-no">Annuler</button>
+<div id="hmenu" role="dialog" aria-modal="true" aria-labelledby="hm-title">
+ <h2 id="hm-title"></h2><p id="hm-desc"></p><p id="hm-def"></p>
+ <label class="big"><span id="hm-act"></span><input type="checkbox" switch id="hm-go"></label>
+ <button type="button" id="hm-no" class="plain">Continuer sans indice</button>
 </div>
-<style>#ver{margin:0;padding:4px 12px 14px;text-align:center;color:var(--mute);font-size:13px}</style>
-<p id="ver"></p>
 
-<style>
-#list{position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:5}
-#list[hidden]{display:none}
-#list .in{max-width:600px;margin:0 auto;padding:0 0 32px}
-#list header{display:flex;align-items:center;gap:8px;padding:6px 8px;background:var(--bar);position:sticky;top:0}
-#list header svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin:auto}
-#list h2{font:500 18px "Roboto",sans-serif;margin:0}
-#list h3{font:500 14px "Roboto",sans-serif;color:var(--mute);margin:18px 16px 6px}
-#list ol{list-style:none;margin:0;padding:0}
-#list li{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid color-mix(in srgb,var(--ink) 12%,transparent);cursor:pointer}
-#list li b{flex:none;width:22px;color:var(--mute);font-weight:400}
-#list li span{flex:1}
-#list li small{color:var(--mute);white-space:nowrap}
-#list li.ok span{opacity:.6}
-#list li a{color:var(--rev);font-size:14px}
-#list footer{color:var(--mute);font-size:14px;padding:20px 16px 0}
-#list footer a{color:inherit}
-</style>
-
-<style>
-#pick{position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:6}
-#pick[hidden]{display:none}
-#pick .in{max-width:600px;margin:0 auto;padding:0 0 32px}
-#pick header{display:flex;align-items:center;gap:8px;padding:6px 8px;background:var(--bar);position:sticky;top:0}
-#pick header svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin:auto}
-#pick h2{font:500 18px "Roboto",sans-serif;margin:0}
-#pick p{color:var(--mute);margin:12px 16px 0;font-size:14px}
-#gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px;padding:12px 16px}
-#gl button{background:var(--key);font:500 18px "Roboto",sans-serif;height:52px;position:relative}
-#gl button.cur{outline:3px solid var(--act)}
-#gl button.done{background:color-mix(in srgb,var(--good) 30%,var(--key));color:var(--good)}
-#gl button.wip::after{content:"";position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--act)}
-#gl button.star::after{content:"★";position:absolute;top:2px;right:5px;font-size:12px;color:var(--mark)}
-#stats{padding:4px 16px 0}
-#stats h3{font:500 14px "Roboto",sans-serif;color:var(--mute);margin:22px 0 8px}
-#stats .none{color:var(--mute);font-size:15px;margin:16px 0 0}
-.pbar{height:12px;border-radius:6px;background:var(--key);overflow:hidden;margin:14px 0 8px}
-.pbar b{display:block;height:100%;background:var(--good);border-radius:6px}
-#stats .ptxt{margin:0;font-size:15px;color:var(--ink)}.ptxt strong{font-size:22px}
-.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
-@media(min-width:520px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.kpis div{background:var(--bar);border-radius:12px;padding:12px}
-.kpis strong{display:block;font:500 24px/1.15 "Roboto",sans-serif}
-.kpis span{color:var(--mute);font-size:13px}
-.stack{display:flex;height:22px;border-radius:6px;overflow:hidden;background:var(--key)}
-.stack i{display:block;height:100%}
-.me{background:var(--good)}.ai{background:color-mix(in srgb,var(--mark) 55%,var(--key))}.rv{background:var(--mark)}
-.leg{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute)}
-.leg b{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
-.recent{list-style:none;margin:0;padding:0}
-.recent li{display:grid;grid-template-columns:76px minmax(0,1fr);gap:2px 10px;align-items:center;padding:6px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 10%,transparent);font-size:14px;cursor:pointer}
-.recent .bar{height:10px;border-radius:5px;background:var(--key);overflow:hidden}
-.recent .bar i{display:block;height:100%;background:var(--act)}
-.recent em{grid-column:2;font-style:normal;color:var(--mute);font-size:13px}
-</style>
-<div id="pick" hidden>
+<div id="pick" class="scr" hidden>
  <div class="in">
-  <header><button id="p-back" type="button" aria-label="Retour à la grille"><svg viewBox="0 0 24 24"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button><h2>Grilles et statistiques</h2></header>
-  <section id="stats" aria-label="Statistiques"></section>
-  <h3 style="font:500 14px Roboto,sans-serif;color:var(--mute);margin:22px 16px 0">Toutes les grilles</h3>
-  <p id="p-sum"></p>
-  <div id="gl"></div>
+  <header><div><h2>Mes grilles</h2><p id="ver"></p></div><button id="p-back" class="round" type="button" aria-label="Retour à la grille"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <div id="p-top">
+   <button id="p-go" type="button"><span><b id="p-go1"></b><small id="p-go2"></small></span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+   <div class="kpis" id="p-kpis"></div>
+   <button id="p-stat" type="button"></button>
+  </div>
+  <div class="sheet" id="v-grids">
+   <div class="flt" role="group" aria-label="Filtrer les grilles"><button type="button" data-f="all">Toutes</button><button type="button" data-f="todo">À faire</button><button type="button" data-f="clean">Sans indice</button></div>
+   <div id="gl"></div>
+   <ul class="leg" id="p-leg"><li><b class="c1"></b>Sans indice</li><li><b class="c2"></b>Avec indice</li><li><b class="c3"></b>En cours</li><li><b class="c4"></b>À faire</li></ul>
+  </div>
+  <div class="sheet" id="v-stats" hidden><div id="stats"></div></div>
  </div>
 </div>
-<div id="list" hidden>
+<div id="list" class="scr" hidden>
  <div class="in">
-  <header><button id="l-back" type="button" aria-label="Retour à la grille"><svg viewBox="0 0 24 24"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button><h2>Définitions</h2></header>
-  <p style="margin:12px 16px 0;font-size:13px;color:var(--mute)">Dans la grille, un triangle orange marque une lettre révélée par un indice, un point orange une lettre tapée avec le clavier réduit aux lettres du mot.</p>
-  <h3>Horizontalement</h3><ol id="l-h"></ol>
-  <h3>Verticalement</h3><ol id="l-v"></ol>
+  <header><h2>Définitions</h2><button id="l-back" class="round" type="button" aria-label="Retour à la grille"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <div class="sheet">
+  <h3>Vers la droite</h3><ol id="l-h"></ol>
+  <h3>Vers le bas</h3><ol id="l-v"></ol>
+  <ul class="leg"><li><b class="tri"></b>Lettre dévoilée par un indice</li><li><b class="dot"></b>Lettre posée après « Trier »</li></ul>
   <footer>Mots tirés de la liste <a href="https://www.npmjs.com/package/an-array-of-french-words">an-array-of-french-words</a>, limités aux mots courants des listes de fréquence françaises de <a href="https://www.npmjs.com/package/@zxcvbn-ts/language-fr">@zxcvbn-ts/language-fr</a> (sous-titres OpenSubtitles 2024 via OPUS, licence ODC-BY, et Wikipédia en français). Définitions rédigées par Claude : les mots trouvés renvoient au Wiktionnaire pour vérifier.</footer>
+  </div>
  </div>
-</div>
-
 </div>
 <script>
 
 {
 const $=id=>document.getElementById(id);
 const gridEl=$('grid'),veil=$('veil'),ctext=$('ctext'),dashEl=$('dash'),kbEl=$('kb'),msgEl=$('msg'),listEl=$('list');
-const ARROW={R:'→',D:'↓',DR:'↳',RD:'↴'};
 const SVG={R:'<path d="M1 5H8M5.5 2.5 8 5 5.5 7.5"/>',D:'<path d="M5 1V8M2.5 5.5 5 8 7.5 5.5"/>',DR:'<path d="M3 1V6H9M6.5 3.5 9 6 6.5 8.5"/>',RD:'<path d="M1 3H6V9M3.5 6.5 6 9 8.5 6.5"/>'};
 let msgT=0;const say=(t,keep)=>{msgEl.textContent=t;clearTimeout(msgT);if(!keep)msgT=setTimeout(()=>msgEl.textContent='',4000)};
 
 
 // À chaque mise à jour du site, incrémenter APP_VERSION ici, VERSION dans sw.js et version.json.
-const APP_VERSION='15 · 23/12/2026';
+const APP_VERSION='16 · 23/12/2026';
 // Mise à jour : version.json (sur le serveur) donne le numéro publié ; s'il est plus récent, un bandeau propose de recharger.
 const VER_NUM=+APP_VERSION.split(' ')[0];
 let lastCheck=0,dismissed=0;
@@ -254,12 +285,16 @@ $('upd-go').addEventListener('click',async()=>{
  location.reload();
 });
 $('upd-x').addEventListener('click',()=>{dismissed=+$('upd').dataset.v;$('upd').hidden=true});
-$('ver').textContent=`Version ${APP_VERSION}`;
+$('ver').textContent=`Version ${APP_VERSION.replace(' · ',', ')}`;
 let DATA=null,gi=0,STORE={cur:0,g:{}},G=null,KB=[],PICK={},green=new Set(),hideK=new Set(),kbSlot=-1,act=-1,dir='h',defs={},val=[],rev=new Set(),bad=new Set(),aid=new Set(),ORDER=[],tMark=0,wrongPrev=new Set(),errOn=false;
 try{const t=localStorage.getItem('mf-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
+const sysDark=matchMedia('(prefers-color-scheme: dark)');
+const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':sysDark.matches};
+function paintTheme(){const d=isDark();document.documentElement.toggleAttribute('data-dark',d);document.querySelector('meta[name=theme-color]').content=d?'#08262c':'#12606b'}
+paintTheme();sysDark.addEventListener('change',paintTheme);
 try{const s=JSON.parse(localStorage.getItem('mf-store')||'null');if(s&&s.g)STORE=s}catch(e){}
 gridEl.innerHTML=Array.from({length:81},(_,i)=>`<div class="${(i<9&&i%2==0)||(i%9==0&&(i/9)%2==0)?'sk':'sk2'}"></div>`).join('');
-const hintBtns=['h-cell','h-fix','h-word','b-list','b-new'].map($);
+const hintBtns=['h-cell','h-fix','h-word','b-list','b-pick'].map($);
 function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const st=()=>STORE.g[gi]||(STORE.g[gi]={});
 // Temps de jeu actif : compté seulement page visible et grille non terminée ; une pause de plus de 5 min compte 5 min.
@@ -305,17 +340,31 @@ function openGrid(n){
  val=Array(81).fill('');if(s.v)[...s.v].forEach((ch,i)=>{if(ch!=='.'&&!G.mask[i])val[i]=ch});
  rev=new Set(s.r||[]);hideK=new Set(s.h||[]);aid=new Set(s.a||[]);green=new Set();bad=new Set();wrongPrev=new Set();kbSlot=-1;act=-1;dir='h';
  draw();paintDefs();veil.hidden=true;
- $('b-pick').innerHTML=`<span class="lg">Grille </span>${n+1}<span class="lg"> </span>/<span class="lg"> </span>${DATA.grids.length}`;$('b-pick').setAttribute('aria-label',`Grille ${n+1} sur ${DATA.grids.length}, choisir une grille`);
+ $('gname').textContent=`Grille ${n+1}`;$('b-pick').setAttribute('aria-label',`Grille ${n+1} sur ${DATA.grids.length}, voir mes grilles`);
+ document.body.classList.toggle('fin',!!(STORE.g[n]||{}).d);scrollTo(0,0);
  const first=ORDER.find(k=>G.slots[k].cells.some(c=>!val[c]));
  goSlot(first===undefined?ORDER[0]:first);
  errOn=true;tMark=0;tick();
- say(s.d?`Grille déjà terminée. ${summary(s)}`:s.v?'Partie reprise où tu l\'avais laissée.':'Pour effacer une lettre : touche-la deux fois au-dessus du clavier, ou fais-la glisser vers le bas.');
+ if(s.d)showEnd();else say(s.v&&/[A-Z]/.test(s.v)?'Partie reprise où tu l\'avais laissée.':'Pour enlever une lettre, touche-la au-dessus du clavier.');
  save();
 }
-function nextGrid(){
- const N=DATA.grids.length;
- for(let q=1;q<=N;q++){const n=(gi+q)%N;if(!(STORE.g[n]&&STORE.g[n].d)){openGrid(n);return}}
- say('Toutes les grilles sont terminées, bravo !',true);
+// Prochaine grille non terminée après la grille n (-1 : toutes sont terminées).
+function nextTodo(n){const N=DATA.grids.length;for(let q=1;q<=N;q++){const m=(n+q)%N;if(!(STORE.g[m]&&STORE.g[m].d))return m}return -1}
+const plural=(n,w)=>`${w}${n>1?'s':''}`;
+// Écran de fin : temps, indices et erreurs de la grille, comparés à la moyenne des autres grilles terminées.
+function showEnd(){
+ const s=st(),h=hintsOf(s),k=[];
+ if(s.t)k.push([fmtT(s.t),'de jeu']);
+ k.push([h,plural(h,'indice')]);
+ if(s.e!=null||s.c)k.push([s.e||0,plural(s.e||0,'erreur')]);
+ $('e-kpis').innerHTML=k.map(([a,b])=>`<div><strong>${a}</strong><span>${b}</span></div>`).join('');
+ const T=Object.keys(STORE.g).filter(n=>+n!==gi&&STORE.g[n].d&&STORE.g[n].t>0).map(n=>STORE.g[n].t);
+ let txt='';
+ if(s.t&&T.length){const m=T.reduce((a,b)=>a+b,0)/T.length;txt=m-s.t>=1?`C'est ${fmtT(m-s.t)} de mieux que ta moyenne.`:`Ta moyenne est de ${fmtT(m)}.`}
+ const n=nextTodo(gi);
+ $('e-cmp').textContent=n<0?'Bravo, toutes les grilles sont terminées !':txt;
+ $('e-next').hidden=n<0;$('e-next').textContent=`Jouer la grille ${n+1}`;$('e-next').dataset.g=n;
+ document.body.classList.add('fin');
 }
 // Statistiques. Indices = cases révélées + mots révélés + claviers réduits.
 function hintsOf(s){
@@ -331,65 +380,74 @@ function summary(s){
  if(s.t)out.push(fmtT(s.t));
  out.push(h?`${h} indice${h>1?'s':''}`:'sans indice');
  if(s.e!=null||s.c)out.push(e?`${e} erreur${e>1?'s':''}`:'sans erreur');
- return out.join(' · ');
+ return out.join(', ');
 }
 const fr=x=>x.toLocaleString('fr-FR',{maximumFractionDigits:1});
 const dayKey=ms=>{const d=new Date(ms);return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`};
+const isWip=s=>!s.d&&!!s.v&&/[A-Z]/.test(s.v);
+function foundIn(n){const s=STORE.g[n]||{};return DATA.grids[n].slots.filter(w=>s.v&&w.cells.every((c,p)=>s.v[c]===w.word[p])).length}
 function renderStats(){
- const N=DATA.grids.length,E=DATA.grids.map((_,n)=>STORE.g[n]).map((s,n)=>({n,s:s||{}}));
- const done=E.filter(x=>x.s.d),wip=E.filter(x=>!x.s.d&&x.s.v&&/[A-Z]/.test(x.s.v));
- const el=$('stats');
- const pct=Math.round(100*done.length/N);
- let h=`<div class="pbar" role="img" aria-label="${pct} % des grilles terminées"><b style="width:${pct}%"></b></div>
-  <p class="ptxt"><strong>${done.length}</strong> / ${N} grilles terminées${wip.length?` · ${wip.length} en cours`:''}</p>`;
- if(!done.length){el.innerHTML=h+'<p class="none">Termine une grille pour voir tes statistiques.</p>';return}
- const timed=done.filter(x=>x.s.t>0),tracked=done.filter(x=>x.s.c);
+ const N=DATA.grids.length,E=DATA.grids.map((_,n)=>({n,s:STORE.g[n]||{}}));
+ const done=E.filter(x=>x.s.d),timed=done.filter(x=>x.s.t>0),tracked=done.filter(x=>x.s.c),el=$('stats');
  const clean=done.filter(x=>!hintsOf(x.s)).length;
  const avgT=timed.length?timed.reduce((a,x)=>a+x.s.t,0)/timed.length:0;
- const best=timed.length?Math.min(...timed.map(x=>x.s.t)):0;
+ $('p-kpis').innerHTML=[[done.length,`${plural(done.length,'terminée')} sur ${N}`],[clean,'sans aucun indice'],[fmtT(avgT),'en moyenne']].map(([a,b])=>`<div><strong>${a}</strong><span>${b}</span></div>`).join('');
+ if(!done.length){el.innerHTML='<p class="none">Termine une grille pour voir tes statistiques.</p>';return}
+ const best=timed.length?timed.reduce((a,x)=>x.s.t<a.s.t?x:a):null;
  const avgH=done.reduce((a,x)=>a+hintsOf(x.s),0)/done.length;
  const avgE=tracked.length?tracked.reduce((a,x)=>a+(x.s.e||0),0)/tracked.length:null;
  // Série : jours consécutifs avec au moins une grille terminée, jusqu'à aujourd'hui ou hier.
  const days=new Set(tracked.map(x=>dayKey(x.s.c)));let streak=0;const d=new Date();
  if(!days.has(dayKey(d.getTime())))d.setDate(d.getDate()-1);
  while(days.has(dayKey(d.getTime()))){streak++;d.setDate(d.getDate()-1)}
- h+=`<div class="kpis">
-  <div><strong>${clean}</strong><span>sans indice (${Math.round(100*clean/done.length)} %)</span></div>
-  <div><strong>${fmtT(avgT)}</strong><span>temps moyen${best?` · record ${fmtT(best)}`:''}</span></div>
-  <div><strong>${fr(avgH)}</strong><span>indices par grille</span></div>
-  <div><strong>${avgE==null?'—':fr(avgE)}</strong><span>erreurs par grille</span></div>
- </div>`;
+ const F=[];
+ if(best)F.push(['Meilleur temps',`${fmtT(best.s.t)}, grille ${best.n+1}`]);
+ F.push(['Grilles sans indice',`${Math.round(100*clean/done.length)} %`],['Indices par grille',fr(avgH)]);
+ if(avgE!=null)F.push(['Erreurs par grille',fr(avgE)]);
+ F.push(['Jours de suite',streak]);
+ let h=`<h3>En détail</h3><ul class="facts">${F.map(([a,b])=>`<li><span>${a}</span><strong>${b}</strong></li>`).join('')}</ul>`;
  // Origine des lettres des grilles terminées.
  let all=0,rv=0,ai=0;
  for(const x of done){const g=DATA.grids[x.n];const L=g.mask.filter(m=>!m).length;all+=L;const r=new Set(x.s.r||[]);rv+=r.size;ai+=(x.s.a||[]).filter(c=>!r.has(c)).length}
  const me=all-rv-ai,P=v=>Math.round(1000*v/all)/10;
- h+=`<h3>Lettres des grilles terminées</h3>
-  <div class="stack" role="img" aria-label="${P(me)} % trouvées seul, ${P(ai)} % avec le clavier réduit, ${P(rv)} % révélées"><i class="me" style="width:${P(me)}%"></i><i class="ai" style="width:${P(ai)}%"></i><i class="rv" style="width:${P(rv)}%"></i></div>
-  <ul class="leg"><li><b class="me"></b>Trouvées seul ${fr(P(me))} %</li><li><b class="ai"></b>Avec le clavier réduit ${fr(P(ai))} %</li><li><b class="rv"></b>Révélées ${fr(P(rv))} %</li></ul>`;
+ h+=`<h3>Tes lettres</h3>
+  <div class="stack" role="img" aria-label="${P(me)} % trouvées seul, ${P(ai)} % après un tri, ${P(rv)} % dévoilées"><i class="me" style="width:${P(me)}%"></i><i class="ai" style="width:${P(ai)}%"></i><i class="rv" style="width:${P(rv)}%"></i></div>
+  <ul class="leg"><li><b class="me"></b>Trouvées seul ${fr(P(me))} %</li><li><b class="ai"></b>Après un tri ${fr(P(ai))} %</li><li><b class="rv"></b>Dévoilées ${fr(P(rv))} %</li></ul>`;
  const recent=tracked.slice().sort((a,b)=>b.s.c-a.s.c).slice(0,8);
  if(recent.length){
   const maxT=Math.max(...recent.map(x=>x.s.t||0),1);
-  h+=`<h3>Dernières grilles terminées${streak?` · série de ${streak} jour${streak>1?'s':''}`:''}</h3><ol class="recent">`+
-   recent.map(x=>`<li data-g="${x.n}"><span>Grille ${x.n+1}</span><div class="bar"><i style="width:${Math.max(3,Math.round(100*(x.s.t||0)/maxT))}%"></i></div><em>${summary(x.s)}</em></li>`).join('')+'</ol>';
+  h+='<h3>Dernières grilles terminées</h3><ol class="recent">'+
+   recent.map(x=>`<li><button type="button" data-g="${x.n}"><span>Grille ${x.n+1}</span><div class="bar"><i style="width:${Math.max(3,Math.round(100*(x.s.t||0)/maxT))}%"></i></div><em>${summary(x.s)}</em></button></li>`).join('')+'</ol>';
  }
  el.innerHTML=h;
 }
+let flt='all',statView=false;
+function renderTiles(){
+ let h='';
+ DATA.grids.forEach((_,n)=>{
+  const s=STORE.g[n]||{},k=s.d?(hintsOf(s)?'aided':'clean'):isWip(s)?'wip':'todo';
+  if(flt==='todo'&&s.d||flt==='clean'&&k!=='clean')return;
+  h+=`<button type="button" data-g="${n}" class="${k}${n===gi?' cur':''}" aria-label="Grille ${n+1}, ${{aided:'terminée avec indice',clean:'terminée sans indice',wip:'en cours',todo:'à faire'}[k]}">${n+1}</button>`});
+ $('gl').innerHTML=h||`<p class="none" style="grid-column:1/-1">${flt==='clean'?'Termine une grille sans indice pour la voir ici.':'Toutes les grilles sont terminées.'}</p>`;
+ document.querySelectorAll('.flt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===flt));
+}
+function showStatView(on){statView=on;$('v-stats').hidden=!on;$('v-grids').hidden=on;$('p-stat').textContent=on?'Voir les grilles':'Voir toutes mes statistiques'}
 function openPick(){
  if(!DATA)return;
- const N=DATA.grids.length;let done=0;
- $('gl').innerHTML=DATA.grids.map((_,n)=>{const s=STORE.g[n]||{};if(s.d)done++;const wip=!s.d&&s.v&&/[A-Z]/.test(s.v);
-  const star=s.d&&!hintsOf(s);
-  return `<button type="button" data-g="${n}" class="${n===gi?'cur ':''}${s.d?'done':wip?'wip':''}${star?' star':''}" aria-label="Grille ${n+1}${s.d?(star?', terminée sans indice':', terminée'):wip?', commencée':''}">${n+1}</button>`}).join('');
- $('p-sum').textContent=`En vert : terminées, ★ sans indice. Point bleu : commencées.`;
- renderStats();
- $('pick').hidden=false;$('p-back').focus();
+ save();flt='all';renderTiles();renderStats();showStatView(false);
+ const cur=STORE.g[gi]||{},n=cur.d?nextTodo(gi):gi,s=STORE.g[n]||{};
+ $('p-go').hidden=n<0;
+ if(n>=0){const f=foundIn(n),w=isWip(s);$('p-go').dataset.g=n;
+  $('p-go1').textContent=`${w?'Reprendre':'Jouer'} la grille ${n+1}`;
+  $('p-go2').textContent=w?`${f} ${plural(f,'mot')} ${plural(f,'trouvé')} sur ${DATA.grids[n].slots.length}`:`${DATA.grids[n].slots.length} mots à trouver`}
+ $('pick').hidden=false;$('pick').scrollTop=0;$('p-back').focus({preventScroll:true});
 }
 function draw(){
  const RANK={R:0,RD:1,DR:2,D:3},TOP={R:15,RD:9},half={},own={};
  G.slots.forEach((s,k)=>(own[s.owner]||(own[s.owner]=[])).push(k));
  for(const o in own){own[o].sort((a,b)=>RANK[G.slots[a].type]-RANK[G.slots[b].type]);own[o].forEach((k,j)=>half[k]=own[o].length<2?50:j?75:25)}
  gridEl.innerHTML=G.mask.map((m,i)=>{
-  if(!m){const ars=G.slots.map((s,k)=>[s,k]).filter(([s])=>s.cells[0]===i).map(([s,k])=>`<svg class="ar ${s.type}"${s.type in TOP?` style="top:${half[k]-TOP[s.type]}%"`:''} viewBox="0 0 10 10">${SVG[s.type]}</svg>`).join('');
+  if(!m){const ars=G.slots.map((s,k)=>[s,k]).filter(([s])=>s.cells[0]===i).map(([s,k],_,all)=>`<svg class="ar ${s.type}${s.type==='D'&&all.some(([x])=>x.type==='DR')?' mid':''}"${s.type in TOP?` style="top:${half[k]-TOP[s.type]}%"`:''} viewBox="0 0 10 10">${SVG[s.type]}</svg>`).join('');
    return `<div class="L" data-i="${i}" role="button" aria-label="Ligne ${Math.floor(i/9)+1}, colonne ${i%9+1}"><span class="v"></span>${ars}</div>`}
   const ds=(own[i]||[]).map(k=>[G.slots[k],k]);
   return `<div class="C">${ds.map(([s,k])=>`<div class="d" data-s="${k}"></div>`).join('')}</div>`;
@@ -400,7 +458,7 @@ function paintDefs(){
  gridEl.querySelectorAll('.d').forEach(el=>{el.textContent=defs[el.dataset.s]||'';el.classList.remove('wait')});
  fitAll();showCur();
 }
-function fitOne(el){const cw=gridEl.clientWidth/9;let s=Math.max(7,Math.min(13,cw*.2));el.style.fontSize=s+'px';
+function fitOne(el){const cw=gridEl.clientWidth/9;let s=Math.max(8,Math.min(15,cw*.26));el.style.fontSize=s+'px';
  while(s>6&&(el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1)){s-=.5;el.style.fontSize=s+'px'}}
 function fitAll(){gridEl.querySelectorAll('.d').forEach(fitOne)}
 let rT=0;const ro=new ResizeObserver(()=>{clearTimeout(rT);rT=setTimeout(()=>{if(G)fitAll()},120)});ro.observe(gridEl);
@@ -427,33 +485,38 @@ const locked=i=>green.has(i)||rev.has(i);
 function updateHints(){
  if(!G)return;
  const k=act>=0?slotOf(act,dir):undefined,s=STORE.g[gi]||{};
- $('h-word').closest('.hints').classList.toggle('off',!!s.d||(k!==undefined&&solved(k)));
+ const off=!!s.d||(k!==undefined&&solved(k));
+ $('h-word').closest('.hints').classList.toggle('off',off);kbEl.classList.toggle('off',off);
 }
 function paint(){
  evalWords();
  queueMicrotask(updateHints);
  queueMicrotask(updateKb);queueMicrotask(save);
- const k=act>=0?slotOf(act,dir):undefined,on=new Set(k!==undefined?G.slots[k].cells:[]);
+ const k=act>=0?slotOf(act,dir):undefined,fin=!!st().d,on=new Set(k!==undefined&&!fin?G.slots[k].cells:[]);
  gridEl.querySelectorAll('.L').forEach(el=>{const i=+el.dataset.i;
   el.firstChild.textContent=val[i];
-  el.classList.toggle('on',on.has(i));el.classList.toggle('act',i===act);
-  el.classList.toggle('rev',rev.has(i));el.classList.toggle('bad',bad.has(i));el.classList.toggle('good',green.has(i));
+  el.classList.toggle('on',on.has(i));el.classList.toggle('act',i===act&&!fin);
+  el.classList.toggle('bad',bad.has(i));el.classList.toggle('lock',locked(i));
   el.classList.toggle('hint',rev.has(i));el.classList.toggle('aid',aid.has(i)&&!rev.has(i)&&!!val[i])});
- gridEl.querySelectorAll('.d').forEach(el=>el.classList.toggle('sel',+el.dataset.s===k));
+ gridEl.querySelectorAll('.d').forEach(el=>el.classList.toggle('sel',!fin&&+el.dataset.s===k));
+ const nb=G.slots.filter((_,j)=>solved(j)).length,tot=G.slots.length;
+ $('ptext').textContent=`${nb} ${plural(nb,'mot')} sur ${tot}`;$('pbar').style.width=`${100*nb/tot}%`;
  if(k!==undefined){
   // Mise à jour sur place : remplacer les lettres en plein geste ferait zoomer Safari au double tap.
   const cells=G.slots[k].cells,sp=dashEl.children;
-  if(!(sp.length===cells.length&&cells.every((c,j)=>+sp[j].dataset.c===c)))dashEl.innerHTML=cells.map(c=>`<span data-c="${c}"><i></i></span>`).join('');
+  if(!(sp.length===cells.length&&cells.every((c,j)=>+sp[j].dataset.c===c)))dashEl.innerHTML=cells.map(c=>`<span data-c="${c}" role="button"><i></i></span>`).join('');
   cells.forEach((c,j)=>{const s=dashEl.children[j],i=s.firstChild;
-   s.className=(c===act?'act ':'')+(green.has(c)?'good':rev.has(c)?'rev':bad.has(c)?'bad':'');
-   if(i.textContent!==val[c])i.textContent=val[c];
-   if(!drag||drag.c!==c){i.style.transform='';i.style.opacity=''}});
+   s.className=[c===act&&!solved(k)?'act':'',locked(c)?'lock':val[c]?'full':'',bad.has(c)?'bad':'',rev.has(c)?'hint':aid.has(c)&&val[c]?'aid':''].join(' ');
+   s.setAttribute('aria-label',`Lettre ${j+1}, ${val[c]||'vide'}${rev.has(c)?', dévoilée par un indice':locked(c)?', verrouillée':val[c]?', toucher pour enlever':''}`);
+   if(i.textContent!==val[c])i.textContent=val[c]});
+  const n=cells.length;
+  $('cinfo').textContent=solved(k)?'Mot trouvé':cells.every(c=>val[c])?'Ce n’est pas ça, enlève une lettre':`${n} lettres, vers ${G.slots[k].dir==='h'?'la droite':'le bas'}`;
  }
 }
 function showCur(){
  if(!G||act<0)return;
  const k=slotOf(act,dir);if(k===undefined)return;
- ctext.textContent=defs[k]||`${G.slots[k].cells.length} lettres`;
+ ctext.textContent=defs[k];ctext.classList.toggle('long',defs[k].length>24);
 }
 function kbLetters(w,rnd){
  const T=[...w].map(c=>({c,s:1})),A='EEEAAAIIISSSNNRRTTUULLOODCMPGBVHFQYXJKWZ';
@@ -513,7 +576,7 @@ function del(){
  for(let p=c.indexOf(act)-1;p>=0;p--){const i=c[p];if(locked(i))continue;val[i]='';aid.delete(i);select(i);return}
 }
 function checkDone(){
- if(val.every((v,i)=>G.mask[i]||v===G.sol[i])){const s=st(),first=!s.d;if(first){tick();s.d=1;s.c=Date.now();tMark=0}save();if(first)say(`Grille terminée, bravo ! ${summary(s)}`,true);updateHints();renderList()}
+ if(val.every((v,i)=>G.mask[i]||v===G.sol[i])){const s=st(),first=!s.d;if(first){tick();s.d=1;s.c=Date.now();tMark=0}save();if(first){paint();showEnd();scrollTo(0,0)}updateHints()}
 }
 function step(n){
  // Passe à la définition suivante ou précédente dont le mot n'est pas encore juste.
@@ -525,6 +588,7 @@ function move(dr,dc){let r=Math.floor(act/9),c=act%9;for(;;){r+=dr;c+=dc;if(r<0|
 
 gridEl.addEventListener('click',e=>{
  if(!G)return;
+ if(st().d){if(e.target.closest('.d'))openList();return}
  const d=e.target.closest('.d');if(d){goSlot(+d.dataset.s);return}
  const t=e.target.closest('.L');if(!t)return;
  const i=+t.dataset.i;
@@ -534,40 +598,26 @@ kbEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.cl
 const still=matchMedia('(prefers-reduced-motion: reduce)');
 function eraseCell(c){if(!G||locked(c)||!val[c])return;val[c]='';aid.delete(c);select(c);}
 function fly(el,from,to,ms){if(still.matches||!el.animate)return Promise.resolve();return el.animate([from,to],{duration:ms,easing:'ease-in'}).finished.catch(()=>{})}
-let drag=null,lastTap={c:-1,t:0};
-dashEl.addEventListener('pointerdown',e=>{
- const s=e.target.closest('span[data-c]');if(!s||!G)return;
- const c=+s.dataset.c;
- drag={c,s,i:s.firstChild,y:e.clientY,dy:0,id:e.pointerId,can:!!val[c]&&!locked(c)};
- try{s.setPointerCapture(e.pointerId)}catch(_){}
+// Un appui sur une lettre au-dessus du clavier l'enlève ; sur une case vide ou verrouillée, il la sélectionne.
+let tap=null;
+dashEl.addEventListener('pointerdown',e=>{const s=e.target.closest('span[data-c]');tap=s&&G?{c:+s.dataset.c,s,x:e.clientX,y:e.clientY,id:e.pointerId}:null});
+dashEl.addEventListener('pointerup',e=>{
+ const t=tap;tap=null;
+ if(!t||e.pointerId!==t.id||Math.hypot(e.clientX-t.x,e.clientY-t.y)>24)return;
+ if(!val[t.c]||locked(t.c)){select(t.c);return}
+ // La lettre est retirée tout de suite ; une copie s'envole, pour ne pas retarder l'appui suivant.
+ const i=t.s.firstChild,g=i.cloneNode(true),r=i.getBoundingClientRect();
+ g.style.cssText=`position:fixed;left:${r.left}px;top:${r.top}px;font:800 26px/1 "Sofia Sans",sans-serif;font-style:normal;pointer-events:none;z-index:5;color:var(--on-field)`;
+ eraseCell(t.c);document.body.append(g);
+ fly(g,{transform:'none',opacity:1},{transform:'translateY(44px) scale(.5)',opacity:0},220).then(()=>g.remove());
 });
-dashEl.addEventListener('pointermove',e=>{
- if(!drag||e.pointerId!==drag.id||!drag.can)return;
- drag.dy=Math.max(0,e.clientY-drag.y);
- drag.i.style.transform=`translateY(${drag.dy}px) rotate(${Math.min(drag.dy/6,12)}deg)`;drag.i.style.opacity=String(Math.max(.15,1-drag.dy/110));
-});
-function endDrag(e){
- if(!drag||e.pointerId!==drag.id)return;
- const d=drag;drag=null;
- if(d.can&&d.dy>36){
-  fly(d.i,{transform:d.i.style.transform,opacity:d.i.style.opacity},{transform:`translateY(${d.dy+70}px) rotate(18deg)`,opacity:0},180).then(()=>eraseCell(d.c));
-  return;
- }
- if(d.dy>0){const from={transform:d.i.style.transform,opacity:d.i.style.opacity};d.i.style.transform='';d.i.style.opacity='';fly(d.i,from,{transform:'none',opacity:1},160)}
- if(d.dy<8&&e.type==='pointerup'){
-  const now=Date.now();
-  if(lastTap.c===d.c&&now-lastTap.t<400){lastTap={c:-1,t:0};
-   if(d.can)fly(d.i,{transform:'scale(1)',opacity:1},{transform:'scale(.2)',opacity:0},150).then(()=>eraseCell(d.c));}
-  else{lastTap={c:d.c,t:now};if(d.c!==act)select(d.c)}
- }
-}
-// Safari iOS : empêche le zoom au double tap sur les lettres du mot (le tap est géré par les événements pointer).
+dashEl.addEventListener('pointercancel',()=>tap=null);
+// Safari iOS : empêche le zoom au double tap sur les lettres du mot (l'appui est géré par les événements pointer).
 dashEl.addEventListener('touchend',e=>{if(e.target.closest('span[data-c]'))e.preventDefault()},{passive:false});
-dashEl.addEventListener('pointerup',endDrag);dashEl.addEventListener('pointercancel',endDrag);
 $('prev').addEventListener('click',()=>G&&act>=0&&step(-1));
 $('next').addEventListener('click',()=>G&&act>=0&&step(1));
 document.addEventListener('keydown',e=>{
- if(!G||act<0||hmBtn||!listEl.hidden||!$('pick').hidden||e.metaKey||e.ctrlKey||e.altKey)return;
+ if(!G||act<0||st().d||hmBtn||!listEl.hidden||!$('pick').hidden||e.metaKey||e.ctrlKey||e.altKey)return;
  const K={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]}[e.key];
  if(K){e.preventDefault();move(...K);return}
  if(e.key==='Backspace'){e.preventDefault();del();return}
@@ -580,19 +630,17 @@ document.addEventListener('keydown',e=>{
 // Indices façon Haptic Touch : un appui long (LONG ms) ouvre un menu de confirmation ; un appui bref ne fait rien.
 const LONG=500;
 const HINT_INFO={
- 'h-cell':{name:'Révéler la case',desc:'Affiche la lettre de la case sélectionnée.'},
- 'h-fix':{name:'Masquer les lettres',desc:'Ne garde au clavier que les lettres du mot.'},
- 'h-word':{name:'Révéler le mot',desc:'Affiche le mot entier.'}};
+ 'h-cell':{name:'Voir la lettre',desc:'Affiche la lettre de la case choisie.'},
+ 'h-fix':{name:'Trier les lettres',desc:'Garde seulement les lettres du mot.'},
+ 'h-word':{name:'Voir le mot',desc:'Affiche le mot entier.'}};
 const HINT_ACT={};
 let hmBtn=null;
 function hintMenuOpen(btn){
  if(!G||act<0)return;
  const k=slotOf(act,dir),info=HINT_INFO[btn.id];
  hmBtn=btn;
- $('hm-act').textContent=info.name;$('hm-desc').textContent=info.desc;
- $('hm-def').textContent=k===undefined?'':`Mot : « ${defs[k]} »`;
- const r=$('h-word').closest('.hints').getBoundingClientRect(),m=$('hmenu');
- m.style.top=`${Math.round(r.bottom+10)}px`;m.style.right=`${Math.max(10,Math.round(innerWidth-r.right))}px`;
+ $('hm-act').textContent=$('hm-title').textContent=info.name;$('hm-desc').textContent=info.desc;
+ $('hm-def').textContent=k===undefined?'':`Pour « ${defs[k]} »`;
  $('hm-go').checked=false;
  btn.classList.remove('press');btn.classList.add('lift');document.body.classList.add('hmenu');
  setTimeout(()=>$('hm-no').focus({preventScroll:true}),50);
@@ -610,7 +658,7 @@ function holdButton(btn,action){
   btn.classList.add('press');
   timer=setTimeout(()=>{timer=0;hintMenuOpen(btn)},LONG);
  });
- const up=()=>{btn.classList.remove('press');if(timer){clearTimeout(timer);timer=0;say('Appui long sur un bouton d\'indice pour l\'utiliser.')}};
+ const up=()=>{btn.classList.remove('press');if(timer){clearTimeout(timer);timer=0;say('Garde le doigt appuyé pour demander un indice.')}};
  for(const ev of ['pointerup','pointercancel','pointerleave'])btn.addEventListener(ev,up);
  btn.addEventListener('contextmenu',e=>e.preventDefault());
  btn.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();if(!e.repeat&&!hmBtn)hintMenuOpen(btn)}});
@@ -621,33 +669,35 @@ $('hm-no').addEventListener('click',hintMenuClose);
 $('hveil').addEventListener('click',hintMenuClose);
 document.addEventListener('keydown',e=>{if(hmBtn&&e.key==='Escape'){e.preventDefault();hintMenuClose()}},true);
 holdButton($('h-cell'),()=>{if(!G||act<0||locked(act))return;st().hc=(st().hc||0)+1;val[act]=G.sol[act];rev.add(act);bad.delete(act);advance();checkDone()});
-holdButton($('h-fix'),()=>{if(!G||act<0)return;const k=slotOf(act,dir);if(hideK.has(k)){say('Le clavier ne montre déjà que les lettres du mot.');return}hideK.add(k);kbSlot=-1;buildKb();save();say('Clavier réduit aux lettres du mot.')});
-holdButton($('h-word'),()=>{if(!G||act<0)return;const k=slotOf(act,dir);if(!solved(k))st().w=(st().w||0)+1;G.slots[k].cells.forEach(c=>{if(val[c]!==G.sol[c]){val[c]=G.sol[c];rev.add(c);bad.delete(c)}});paint();checkDone();renderList()});
-$('b-new').addEventListener('click',nextGrid);
-$('b-theme').addEventListener('click',()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches,t=dark?'light':'dark';r.dataset.theme=t;try{localStorage.setItem('mf-theme',t)}catch(e){}});
+holdButton($('h-fix'),()=>{if(!G||act<0)return;const k=slotOf(act,dir);if(hideK.has(k)){say('Les lettres sont déjà triées.');return}hideK.add(k);kbSlot=-1;buildKb();save();say('Il ne reste que les lettres du mot.')});
+holdButton($('h-word'),()=>{if(!G||act<0)return;const k=slotOf(act,dir);if(!solved(k))st().w=(st().w||0)+1;G.slots[k].cells.forEach(c=>{if(val[c]!==G.sol[c]){val[c]=G.sol[c];rev.add(c);bad.delete(c)}});paint();checkDone()});
+$('b-theme').addEventListener('click',()=>{const t=isDark()?'light':'dark';document.documentElement.dataset.theme=t;paintTheme();try{localStorage.setItem('mf-theme',t)}catch(e){}});
 
 function solved(k){return G.slots[k].cells.every(c=>val[c]===G.sol[c])}
 function renderList(){
  if(!G)return;
- const item=k=>{const s=G.slots[k],o=s.o||s.word.toLowerCase(),ok=solved(k);
-  const li=document.createElement('li');li.dataset.s=k;if(ok)li.className='ok';
-  const b=document.createElement('b');b.textContent=ARROW[s.type];
-  const sp=document.createElement('span');sp.textContent=defs[k]||'…';
-  const sm=document.createElement('small');sm.textContent=ok?s.word:`${s.cells.length} lettres`;
-  li.append(b,sp,sm);
-  if(ok){const a=document.createElement('a');a.href=`https://fr.wiktionary.org/wiki/${encodeURIComponent(o)}`;a.textContent='Wiktionnaire';li.append(a)}
+ const cur=act>=0&&!st().d?slotOf(act,dir):-1;
+ const item=k=>{const s=G.slots[k],ok=solved(k),li=document.createElement('li'),b=document.createElement('button'),sp=document.createElement('span'),sm=document.createElement('small');
+  li.className=(ok?'ok ':'')+(k===cur?'now':'');b.type='button';b.dataset.s=k;
+  sp.textContent=defs[k];sm.textContent=ok?s.word:`${s.cells.length} lettres`;b.append(sp,sm);li.append(b);
+  if(ok){const a=document.createElement('a');a.href=`https://fr.wiktionary.org/wiki/${encodeURIComponent(s.o||s.word.toLowerCase())}`;a.textContent='Wiktionnaire';li.append(a)}
   return li};
  $('l-h').replaceChildren(...ORDER.filter(k=>G.slots[k].dir==='h').map(item));
  $('l-v').replaceChildren(...ORDER.filter(k=>G.slots[k].dir==='v').map(item));
 }
-$('b-list').addEventListener('click',()=>{renderList();listEl.hidden=false;$('l-back').focus()});
+function openList(){if(!G)return;renderList();listEl.hidden=false;listEl.scrollTop=0;$('l-back').focus({preventScroll:true})}
+$('b-list').addEventListener('click',openList);$('e-list').addEventListener('click',openList);
 $('l-back').addEventListener('click',()=>{listEl.hidden=true});
-listEl.addEventListener('click',e=>{if(e.target.closest('a'))return;const li=e.target.closest('li[data-s]');if(!li)return;listEl.hidden=true;goSlot(+li.dataset.s)});
+listEl.addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;listEl.hidden=true;if(!st().d)goSlot(+b.dataset.s)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!hmBtn){listEl.hidden=true;$('pick').hidden=true}});
 
 $('b-pick').addEventListener('click',openPick);
 $('p-back').addEventListener('click',()=>{$('pick').hidden=true});
-$('stats').addEventListener('click',e=>{const li=e.target.closest('li[data-g]');if(!li)return;$('pick').hidden=true;openGrid(+li.dataset.g)});
-$('gl').addEventListener('click',e=>{const b=e.target.closest('button[data-g]');if(!b)return;$('pick').hidden=true;openGrid(+b.dataset.g)});
+const goGrid=n=>{$('pick').hidden=true;if(n!==gi)openGrid(n)};
+$('pick').addEventListener('click',e=>{const f=e.target.closest('[data-f]');if(f){flt=f.dataset.f;renderTiles();return}const b=e.target.closest('button[data-g]');if(b)goGrid(+b.dataset.g)});
+$('p-stat').addEventListener('click',()=>showStatView(!statView));
+$('e-pick').addEventListener('click',openPick);
+$('e-next').addEventListener('click',()=>openGrid(+$('e-next').dataset.g));
 boot();
 }
 </script>

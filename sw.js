@@ -1,14 +1,13 @@
 // Garde le jeu en cache pour qu'il fonctionne sans connexion.
 // À chaque mise à jour du site, incrémenter VERSION ici, APP_VERSION dans index.html et version.json.
-const VERSION = 'mf-v15';
+const VERSION = 'mf-v16';
 const FILES = [
   './',
   './index.html',
   './grids.json',
   './manifest.webmanifest',
-  './fonts/roboto-latin-400-normal.woff2',
-  './fonts/roboto-latin-500-normal.woff2',
-  './fonts/roboto-condensed-latin-500-normal.woff2',
+  './fonts/sofia-sans-latin-wght-normal.woff2',
+  './fonts/sofia-sans-condensed-latin-wght-normal.woff2',
   './icons/apple-touch-icon.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
