@@ -232,7 +232,7 @@ let msgT=0;const say=(t,keep)=>{msgEl.textContent=t;clearTimeout(msgT);if(!keep)
 
 
 // À chaque mise à jour du site, incrémenter APP_VERSION ici, VERSION dans sw.js et version.json.
-const APP_VERSION='14 · 22/12/2026';
+const APP_VERSION='15 · 23/12/2026';
 // Mise à jour : version.json (sur le serveur) donne le numéro publié ; s'il est plus récent, un bandeau propose de recharger.
 const VER_NUM=+APP_VERSION.split(' ')[0];
 let lastCheck=0,dismissed=0;
@@ -457,7 +457,11 @@ function showCur(){
 }
 function kbLetters(w,rnd){
  const T=[...w].map(c=>({c,s:1})),A='EEEAAAIIISSSNNRRTTUULLOODCMPGBVHFQYXJKWZ';
- while(T.length<14)T.push({c:A[Math.floor(rnd()*A.length)],s:0});
+ // Lettres ajoutées : jamais un 3e exemplaire, ni un 2e d'une lettre rare, sinon la répétition trahit le mot.
+ const n={};for(const {c} of T)n[c]=(n[c]||0)+1;
+ while(T.length<14){const c=A[Math.floor(rnd()*A.length)];
+  if((n[c]||0)>=('JKQWXYZ'.includes(c)?1:2))continue;
+  n[c]=(n[c]||0)+1;T.push({c,s:0})}
  for(let i=T.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[T[i],T[j]]=[T[j],T[i]]}
  return T;
 }
