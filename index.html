@@ -278,7 +278,7 @@ let msgT=0;const say=(t,keep)=>{msgEl.textContent=t;clearTimeout(msgT);if(!keep)
 
 
 // À chaque mise à jour du site, incrémenter APP_VERSION ici, VERSION dans sw.js et version.json.
-const APP_VERSION='25 · 24/12/2026';
+const APP_VERSION='26 · 24/12/2026';
 // Mise à jour : version.json (sur le serveur) donne le numéro publié ; s'il est plus récent, un bandeau propose de recharger.
 const VER_NUM=+APP_VERSION.split(' ')[0];
 let lastCheck=0,dismissed=0;
@@ -759,7 +759,15 @@ function renderList(){
  $('l-h').replaceChildren(...ORDER.filter(k=>G.slots[k].dir==='h').map(item));
  $('l-v').replaceChildren(...ORDER.filter(k=>G.slots[k].dir==='v').map(item));
 }
-function openList(){if(!G)return;renderList();listEl.hidden=false;listEl.scrollTop=0;$('l-back').focus({preventScroll:true})}
+function openList(){if(!G)return;renderList();listEl.hidden=false;listEl.scrollTop=0;showNow();$('l-back').focus({preventScroll:true})}
+// Amène le mot en cours au milieu de la zone libre (sous les boutons de difficulté), sauf s'il est déjà visible.
+function showNow(){
+ const li=listEl.querySelector('li.now');if(!li)return;
+ const r=li.getBoundingClientRect(),b=listEl.clientHeight;
+ if(r.bottom<=b-34)return;
+ const top=listEl.querySelector('header').offsetHeight+listEl.querySelector('.lvs').offsetHeight;
+ listEl.scrollTop=r.top-top-(b-top-r.height)/2;
+}
 $('b-list').addEventListener('click',openList);$('e-list').addEventListener('click',openList);
 $('l-back').addEventListener('click',()=>{listEl.hidden=true});
 listEl.addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;listEl.hidden=true;if(!st().d)goSlot(+b.dataset.s)});
