@@ -267,7 +267,7 @@ let msgT=0;const say=(t,keep)=>{msgEl.textContent=t;clearTimeout(msgT);if(!keep)
 
 
 // À chaque mise à jour du site, incrémenter APP_VERSION ici, VERSION dans sw.js et version.json.
-const APP_VERSION='22 · 24/12/2026';
+const APP_VERSION='23 · 24/12/2026';
 // Mise à jour : version.json (sur le serveur) donne le numéro publié ; s'il est plus récent, un bandeau propose de recharger.
 const VER_NUM=+APP_VERSION.split(' ')[0];
 let lastCheck=0,dismissed=0;
@@ -393,7 +393,7 @@ function openGrid(n){
  const first=ORDER.find(k=>G.slots[k].cells.some(c=>!val[c]));
  goSlot(first===undefined?ORDER[0]:first);
  errOn=true;tMark=0;tick();
- if(s.d)showEnd();else say(s.v&&/[A-Z]/.test(s.v)?'Partie reprise où tu l\'avais laissée.':'Pour enlever une lettre, touche-la au-dessus du clavier.');
+ if(s.d)showEnd();else if(s.v&&/[A-Z]/.test(s.v))say('Partie reprise où tu l\'avais laissée.');
  save();
 }
 // Prochaine grille non terminée après la grille n (-1 : toutes sont terminées).
