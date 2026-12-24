@@ -45,8 +45,11 @@ svg{display:block}
 .top{display:flex;align-items:center;gap:12px;padding:0 4px;height:46px;flex:none}
 .top h1{margin:0;font-size:20px}
 #b-pick{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:700;white-space:nowrap}
-.prog{flex:1;display:flex;flex-direction:column;align-items:flex-end;gap:5px;font-size:14px;line-height:1.2;font-weight:600}
-.prog div{width:100%;max-width:128px;height:6px;border-radius:3px;background:var(--track);overflow:hidden}
+.prog{flex:1;max-width:176px;margin-left:auto;display:flex;flex-direction:column;gap:5px;font-size:14px;line-height:1.2;font-weight:600}
+.prog p{margin:0;display:flex;justify-content:space-between;align-items:baseline;gap:8px;white-space:nowrap}
+#chrono{font-size:17px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.prog .sl{display:none}@media(max-width:359px){.prog .lg{display:none}.prog .sl{display:inline}}
+.prog div{height:6px;border-radius:3px;background:var(--track);overflow:hidden}
 .prog b{display:block;height:100%;width:0;background:var(--accent);border-radius:3px;transition:width .3s}
 :root[data-dark] .moon,:root:not([data-dark]) .sun{display:none}
 
@@ -189,7 +192,7 @@ body.fin #end{display:flex}body.fin .clue,body.fin #dash,body.fin #kb,body.fin .
 <div id="app">
 <header class="top">
  <h1><button id="b-pick" type="button" disabled><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="1" y="1" width="9" height="9" rx="2" fill="var(--accent)"/><g fill="currentColor"><rect x="12" y="1" width="9" height="9" rx="2"/><rect x="1" y="12" width="9" height="9" rx="2"/><rect x="12" y="12" width="9" height="9" rx="2"/></g></svg><span id="gname">Mots fléchés</span></button></h1>
- <div class="prog"><span id="ptext"></span><div aria-hidden="true"><b id="pbar"></b></div></div>
+ <div class="prog"><p><span id="chrono" role="timer" aria-label="Temps de jeu"></span><span id="ptext"></span></p><div aria-hidden="true"><b id="pbar"></b></div></div>
  <button id="b-theme" class="round" type="button" aria-label="Changer de thème"><svg class="ic moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4 6.8 6.8 0 0 0 20 14.5z"/></svg><svg class="ic sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
 </header>
 <div id="board">
@@ -263,7 +266,7 @@ let msgT=0;const say=(t,keep)=>{msgEl.textContent=t;clearTimeout(msgT);if(!keep)
 
 
 // À chaque mise à jour du site, incrémenter APP_VERSION ici, VERSION dans sw.js et version.json.
-const APP_VERSION='18 · 23/12/2026';
+const APP_VERSION='19 · 24/12/2026';
 // Mise à jour : version.json (sur le serveur) donne le numéro publié ; s'il est plus récent, un bandeau propose de recharger.
 const VER_NUM=+APP_VERSION.split(' ')[0];
 let lastCheck=0,dismissed=0;
@@ -297,14 +300,22 @@ gridEl.innerHTML=Array.from({length:81},(_,i)=>`<div class="${(i<9&&i%2==0)||(i%
 const hintBtns=['h-cell','h-fix','h-word','b-list','b-pick'].map($);
 function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const st=()=>STORE.g[gi]||(STORE.g[gi]={});
-// Temps de jeu actif : compté seulement page visible et grille non terminée ; une pause de plus de 5 min compte 5 min.
+// Temps de jeu actif : compté seulement page visible, hors « Mes grilles » et grille non terminée ; une pause de plus de 5 min compte 5 min.
 function tick(){
  if(!G)return;
  const s=st(),now=performance.now();
- if(tMark&&!s.d)s.t=Math.round(((s.t||0)+Math.min(now-tMark,300000)/1000)*10)/10;
- tMark=document.visibilityState==='visible'&&!s.d?now:0;
+ if(tMark&&!s.d)s.t=Math.round(((s.t||0)+Math.min(now-tMark,300000)/1000)*100)/100;
+ tMark=document.visibilityState==='visible'&&!s.d&&$('pick').hidden?now:0;
 }
 document.addEventListener('visibilitychange',()=>{if(G)save()});
+// Chrono : affiche le temps enregistré plus le temps écoulé depuis, sans rien modifier (même règle que tick : 5 min au plus sans action).
+function showChrono(){
+ if(!G)return;
+ const s=st(),x=Math.round((s.t||0)+(tMark&&!s.d?Math.min(performance.now()-tMark,300000)/1000:0));
+ const h=s.d&&!s.t?'':`${Math.floor(x/60)}:${String(x%60).padStart(2,'0')}`,el=$('chrono');
+ if(el.textContent!==h)el.textContent=h;
+}
+setInterval(()=>{if(document.visibilityState==='visible')showChrono()},250);
 function save(){
  if(!G)return;
  tick();
@@ -451,6 +462,7 @@ function renderTiles(){
  document.querySelectorAll('.flt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===flt));
 }
 function showStatView(on){statView=on;$('v-stats').hidden=!on;$('v-grids').hidden=on;$('p-stat').textContent=on?'Voir les grilles':'Voir toutes mes statistiques'}
+function closePick(){if($('pick').hidden)return;$('pick').hidden=true;tick()}
 function openPick(){
  if(!DATA)return;
  save();flt='all';renderTiles();renderStats();showStatView(false);
@@ -459,7 +471,7 @@ function openPick(){
  if(n>=0){const f=foundIn(n),w=isWip(s);$('p-go').dataset.g=n;
   $('p-go1').textContent=`${w?'Reprendre':'Jouer'} la grille ${n+1}`;
   $('p-go2').textContent=w?`${f} ${plural(f,'mot')} ${plural(f,'trouvé')} sur ${DATA.grids[n].slots.length}`:`${DATA.grids[n].slots.length} mots à trouver`}
- $('pick').hidden=false;$('pick').scrollTop=0;showDevices();$('p-back').focus({preventScroll:true});
+ $('pick').hidden=false;tick();$('pick').scrollTop=0;showDevices();$('p-back').focus({preventScroll:true});
 }
 function draw(){
  const RANK={R:0,RD:1,DR:2,D:3},TOP={R:15,RD:9},half={},own={};
@@ -519,7 +531,7 @@ function paint(){
   el.classList.toggle('hint',rev.has(i));el.classList.toggle('aid',aid.has(i)&&!rev.has(i)&&!!val[i])});
  gridEl.querySelectorAll('.d').forEach(el=>el.classList.toggle('sel',!fin&&+el.dataset.s===k));
  const nb=G.slots.filter((_,j)=>solved(j)).length,tot=G.slots.length;
- $('ptext').textContent=`${nb} ${plural(nb,'mot')} sur ${tot}`;$('pbar').style.width=`${100*nb/tot}%`;
+ $('ptext').innerHTML=`${nb}<span class="lg"> ${plural(nb,'mot')} sur </span><span class="sl">/</span>${tot}`;showChrono();$('pbar').style.width=`${100*nb/tot}%`;
  if(k!==undefined){
   // Mise à jour sur place : remplacer les lettres en plein geste ferait zoomer Safari au double tap.
   const cells=G.slots[k].cells,sp=dashEl.children;
@@ -708,11 +720,11 @@ function openList(){if(!G)return;renderList();listEl.hidden=false;listEl.scrollT
 $('b-list').addEventListener('click',openList);$('e-list').addEventListener('click',openList);
 $('l-back').addEventListener('click',()=>{listEl.hidden=true});
 listEl.addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;listEl.hidden=true;if(!st().d)goSlot(+b.dataset.s)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!hmBtn){listEl.hidden=true;$('pick').hidden=true}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!hmBtn){listEl.hidden=true;closePick()}});
 
 $('b-pick').addEventListener('click',openPick);
-$('p-back').addEventListener('click',()=>{$('pick').hidden=true});
-const goGrid=n=>{$('pick').hidden=true;if(n!==gi)openGrid(n)};
+$('p-back').addEventListener('click',closePick);
+const goGrid=n=>{closePick();if(n!==gi)openGrid(n)};
 $('pick').addEventListener('click',e=>{const f=e.target.closest('[data-f]');if(f){flt=f.dataset.f;renderTiles();return}const b=e.target.closest('button[data-g]');if(b)goGrid(+b.dataset.g)});
 $('p-stat').addEventListener('click',()=>showStatView(!statView));
 $('e-pick').addEventListener('click',openPick);
