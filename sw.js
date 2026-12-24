@@ -1,6 +1,6 @@
 // Garde le jeu en cache pour qu'il fonctionne sans connexion.
 // À chaque mise à jour du site, incrémenter VERSION ici, APP_VERSION dans index.html et version.json.
-const VERSION = 'mf-v20';
+const VERSION = 'mf-v21';
 const FILES = [
   './',
   './index.html',
