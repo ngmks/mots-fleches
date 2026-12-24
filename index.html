@@ -153,10 +153,14 @@ body.fin #end{display:flex}body.fin .clue,body.fin #dash,body.fin #kb,body.fin .
 #gl .aided{background:var(--aided);border-color:var(--aided);color:var(--aided-ink)}
 #gl .wip{background:var(--accent);border-color:var(--accent);color:var(--dark)}
 #gl .cur{outline:3px solid var(--ink);outline-offset:1px}
+/* Le titre, la croix et la difficulté restent visibles pendant le défilement des définitions. */
+#list header{position:sticky;top:0;z-index:3;background:var(--field)}
+.lvs{position:sticky;top:calc(var(--safe-t) + 66px);z-index:2;margin:0 -16px;padding:10px 16px;background:var(--sheet)}
+#lv-t{margin:18px 0 0}
 #lvl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:26px;background:var(--soft)}
 #lvl button{border-radius:22px;font-weight:700}
 #lvl button[aria-pressed=true]{background:var(--ink);color:var(--sheet)}
-#lv-n{margin:10px 0 0;font-size:15px;color:var(--mute)}
+#lv-n{margin:0;font-size:15px;color:var(--mute)}
 .none{margin:16px 0;color:var(--mute)}
 .leg{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;font-weight:600}
 .leg li{display:flex;align-items:center;gap:6px}
@@ -255,7 +259,7 @@ body.fin #end{display:flex}body.fin .clue,body.fin #dash,body.fin #kb,body.fin .
   <header><h2>Définitions</h2><button id="l-back" class="round" type="button" aria-label="Retour à la grille"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
   <div class="sheet">
   <h3 id="lv-t">Difficulté</h3>
-  <div id="lvl" role="group" aria-labelledby="lv-t"><button type="button" data-l="1">Facile</button><button type="button" data-l="2">Moyen</button><button type="button" data-l="3">Difficile</button></div>
+  <div class="lvs"><div id="lvl" role="group" aria-labelledby="lv-t"><button type="button" data-l="1">Facile</button><button type="button" data-l="2">Moyen</button><button type="button" data-l="3">Difficile</button></div></div>
   <p id="lv-n" role="status"></p>
   <h3>Vers la droite</h3><ol id="l-h"></ol>
   <h3>Vers le bas</h3><ol id="l-v"></ol>
@@ -274,7 +278,7 @@ let msgT=0;const say=(t,keep)=>{msgEl.textContent=t;clearTimeout(msgT);if(!keep)
 
 
 // À chaque mise à jour du site, incrémenter APP_VERSION ici, VERSION dans sw.js et version.json.
-const APP_VERSION='24 · 24/12/2026';
+const APP_VERSION='25 · 24/12/2026';
 // Mise à jour : version.json (sur le serveur) donne le numéro publié ; s'il est plus récent, un bandeau propose de recharger.
 const VER_NUM=+APP_VERSION.split(' ')[0];
 let lastCheck=0,dismissed=0;
