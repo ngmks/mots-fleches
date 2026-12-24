@@ -266,7 +266,7 @@ let msgT=0;const say=(t,keep)=>{msgEl.textContent=t;clearTimeout(msgT);if(!keep)
 
 
 // À chaque mise à jour du site, incrémenter APP_VERSION ici, VERSION dans sw.js et version.json.
-const APP_VERSION='19 · 24/12/2026';
+const APP_VERSION='20 · 24/12/2026';
 // Mise à jour : version.json (sur le serveur) donne le numéro publié ; s'il est plus récent, un bandeau propose de recharger.
 const VER_NUM=+APP_VERSION.split(' ')[0];
 let lastCheck=0,dismissed=0;
@@ -333,11 +333,12 @@ function countDevice(){
  i.src=`${GC}/count?p=${encodeURIComponent(GC_PATH)}&t=${encodeURIComponent('Mots fléchés')}&rnd=${Math.random().toString(36).slice(2)}`;
 }
 addEventListener('online',countDevice);
-// Total affiché dans « Mes grilles » ; rien ne s'affiche hors ligne ou si le service ne répond pas.
+// Total affiché dans « Mes grilles », depuis la mise en service (23/12/2026). La date du jour dans l'adresse renouvelle la réponse, que le cache de GoatCounter garde plus de 10 h.
+// rien ne s'affiche hors ligne ou si le service ne répond pas.
 let visAt=0;
 async function showDevices(){
  if(Date.now()-visAt<6e5)return;
- try{const r=await fetch(`${GC}/counter/${encodeURIComponent(GC_PATH)}.json`);if(!r.ok)return;
+ try{const r=await fetch(`${GC}/counter/${encodeURIComponent(GC_PATH)}.json?start=2026-12-23&end=${new Date().toISOString().slice(0,10)}`);if(!r.ok)return;
   const n=+String((await r.json()).count).replace(/\D/g,'');if(!n)return;
   visAt=Date.now();$('vis').textContent=n>1?`${n.toLocaleString('fr-FR')} appareils ont ouvert le jeu`:'1 appareil a ouvert le jeu';$('vis').hidden=false}catch(e){}
 }
