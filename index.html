@@ -74,7 +74,8 @@ svg{display:block}
 .d{flex:1;min-height:0;display:flex;align-items:safe center;justify-content:center;text-align:center;padding:0 1px;background:var(--clue);color:var(--clue-ink);font:700 11px/1 "Sofia Sans Condensed","Sofia Sans",sans-serif;overflow:hidden;hyphens:auto;-webkit-hyphens:auto;cursor:pointer}
 .d.sel{background:var(--accent);color:var(--dark)}
 .sk{background:var(--clue)}.sk2{background:var(--cell)}
-#veil{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:color-mix(in srgb,var(--field) 88%,transparent);font-size:17px;border-radius:12px}
+#veil{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:color-mix(in srgb,var(--field) 88%,transparent);font-size:17px;border-radius:12px;align-content:center;gap:14px}
+#veil p{margin:0}#veil .big{width:auto;min-height:50px;padding:0 28px}
 
 .clue{display:flex;align-items:stretch;height:64px;flex:none;border-radius:12px;background:var(--accent);color:var(--dark)}
 .clue>button{width:48px;flex:none}
@@ -124,9 +125,9 @@ body.fin #end{display:flex}body.fin .clue,body.fin #dash,body.fin #kb,body.fin .
 .kpis strong{display:block;font-size:26px;line-height:1.1;font-weight:800;white-space:nowrap}
 .kpis span{font-size:15px;line-height:1.25;font-weight:600}
 
-#msg{position:fixed;z-index:5;top:calc(var(--safe-t) + 4px);left:12px;right:12px;max-width:536px;margin:0 auto;min-height:46px;display:grid;place-items:center;padding:6px 16px;border-radius:14px;background:var(--dark);color:#fff;text-align:center;font-weight:600;line-height:1.25;pointer-events:none;transition:opacity .2s,transform .2s}
+#msg{position:absolute;z-index:5;top:calc(var(--safe-t) + 4px);left:12px;right:12px;max-width:536px;margin:0 auto;min-height:46px;display:grid;place-items:center;padding:6px 16px;border-radius:14px;background:var(--dark);color:#fff;text-align:center;font-weight:600;line-height:1.25;pointer-events:none;transition:opacity .2s,transform .2s}
 #msg:empty{opacity:0;transform:translateY(-12px)}
-#upd{position:fixed;z-index:11;top:calc(var(--safe-t) + 4px);left:8px;right:8px;max-width:544px;margin:0 auto;display:flex;align-items:center;gap:6px;background:var(--accent);color:var(--dark);border-radius:14px;padding:4px 4px 4px 16px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+#upd{position:absolute;z-index:11;top:calc(var(--safe-t) + 4px);left:8px;right:8px;max-width:544px;margin:0 auto;display:flex;align-items:center;gap:6px;background:var(--accent);color:var(--dark);border-radius:14px;padding:4px 4px 4px 16px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.3)}
 #upd[hidden]{display:none}
 #upd .t{flex:1}
 #upd-go{padding:0 16px;border-radius:22px;background:var(--dark);color:#fff}
@@ -266,10 +267,11 @@ let msgT=0;const say=(t,keep)=>{msgEl.textContent=t;clearTimeout(msgT);if(!keep)
 
 
 // À chaque mise à jour du site, incrémenter APP_VERSION ici, VERSION dans sw.js et version.json.
-const APP_VERSION='21 · 24/12/2026';
+const APP_VERSION='22 · 24/12/2026';
 // Mise à jour : version.json (sur le serveur) donne le numéro publié ; s'il est plus récent, un bandeau propose de recharger.
 const VER_NUM=+APP_VERSION.split(' ')[0];
 let lastCheck=0,dismissed=0;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function checkUpdate(force){
  if(!navigator.onLine||(!force&&Date.now()-lastCheck<60000))return;
  lastCheck=Date.now();
@@ -284,7 +286,10 @@ setInterval(()=>{if(document.visibilityState==='visible')checkUpdate()},30*60*10
 $('upd-go').addEventListener('click',async()=>{
  if(G)save();
  $('upd-go').disabled=true;$('upd-go').textContent='Mise à jour…';
- try{const reg=await navigator.serviceWorker?.getRegistration();await reg?.update()}catch(e){}
+ // Attend que la nouvelle version soit installée et active (15 s au plus) : recharger pendant l'échange faisait échouer le chargement des grilles.
+ try{const reg=await navigator.serviceWorker?.getRegistration();
+  if(reg){await reg.update();const w=reg.installing||reg.waiting||(reg.active&&reg.active.state!=='activated'?reg.active:null);
+   if(w)await Promise.race([new Promise(r=>{const f=()=>{if(w.state==='activated'||w.state==='redundant')r()};w.addEventListener('statechange',f);f()}),wait(15000)])}}catch(e){}
  location.reload();
 });
 $('upd-x').addEventListener('click',()=>{dismissed=+$('upd').dataset.v;$('upd').hidden=true});
@@ -342,10 +347,22 @@ async function showDevices(){
   const n=+String((await r.json()).count).replace(/\D/g,'');if(!n)return;
   visAt=Date.now();$('vis').textContent=n>1?`${n.toLocaleString('fr-FR')} appareils ont ouvert le jeu`:'1 appareil a ouvert le jeu';$('vis').hidden=false}catch(e){}
 }
+// Grilles : plusieurs essais, car une requête peut échouer pendant une mise à jour, puis la copie gardée sur l'appareil.
+async function loadGrids(){
+ for(let i=0;i<4;i++){
+  if(i)await wait(i*600);
+  try{const r=await fetch('grids.json');if(r.ok){const d=await r.json();if(d.grids)return d}}catch(e){}
+ }
+ try{const r=await caches.match('./grids.json');if(r){const d=await r.json();if(d.grids)return d}}catch(e){}
+ return null;
+}
 async function boot(){
  veil.textContent='Chargement des grilles…';
- try{const r=await fetch('grids.json');if(!r.ok)throw 0;DATA=await r.json()}
- catch(e){veil.textContent="Les grilles n'ont pas pu être chargées. Ouvre la page une première fois avec une connexion.";return}
+ DATA=await loadGrids();
+ if(!DATA){
+  const p=document.createElement('p'),b=document.createElement('button');
+  p.textContent=navigator.onLine?'Les grilles ne se chargent pas. Ta progression est conservée.':'Pas de connexion. Le jeu a besoin d\'Internet à la première ouverture.';
+  b.type='button';b.className='big';b.textContent='Réessayer';b.addEventListener('click',boot);veil.replaceChildren(p,b);return}
  // Progression : chaque grille enregistrée porte l'identifiant de sa grille ; celle d'une grille remplacée est oubliée.
  const reset=new Set(DATA.legacyReset||[]);
  for(const k of Object.keys(STORE.g)){const n=+k,s=STORE.g[k],g=DATA.grids[n];

@@ -1,6 +1,6 @@
 // Garde le jeu en cache pour qu'il fonctionne sans connexion.
 // À chaque mise à jour du site, incrémenter VERSION ici, APP_VERSION dans index.html et version.json.
-const VERSION = 'mf-v21';
+const VERSION = 'mf-v22';
 const FILES = [
   './',
   './index.html',
@@ -40,7 +40,7 @@ function networkFirst(req) {
       return res;
     })
     .catch(() => caches.match(req, { ignoreSearch: true })
-      .then(hit => hit || caches.match('./index.html')));
+      .then(hit => hit || (req.mode === 'navigate' ? caches.match('./index.html') : Response.error())));
 }
 
 // Polices et icônes : cache d'abord, elles ne changent pas.
