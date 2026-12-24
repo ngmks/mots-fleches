@@ -153,6 +153,10 @@ body.fin #end{display:flex}body.fin .clue,body.fin #dash,body.fin #kb,body.fin .
 #gl .aided{background:var(--aided);border-color:var(--aided);color:var(--aided-ink)}
 #gl .wip{background:var(--accent);border-color:var(--accent);color:var(--dark)}
 #gl .cur{outline:3px solid var(--ink);outline-offset:1px}
+#lvl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:26px;background:var(--soft)}
+#lvl button{border-radius:22px;font-weight:700}
+#lvl button[aria-pressed=true]{background:var(--ink);color:var(--sheet)}
+#lv-n{margin:10px 0 0;font-size:15px;color:var(--mute)}
 .none{margin:16px 0;color:var(--mute)}
 .leg{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;font-weight:600}
 .leg li{display:flex;align-items:center;gap:6px}
@@ -250,6 +254,9 @@ body.fin #end{display:flex}body.fin .clue,body.fin #dash,body.fin #kb,body.fin .
  <div class="in">
   <header><h2>Définitions</h2><button id="l-back" class="round" type="button" aria-label="Retour à la grille"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
   <div class="sheet">
+  <h3 id="lv-t">Difficulté</h3>
+  <div id="lvl" role="group" aria-labelledby="lv-t"><button type="button" data-l="1">Facile</button><button type="button" data-l="2">Moyen</button><button type="button" data-l="3">Difficile</button></div>
+  <p id="lv-n" role="status"></p>
   <h3>Vers la droite</h3><ol id="l-h"></ol>
   <h3>Vers le bas</h3><ol id="l-v"></ol>
   <ul class="leg"><li><b class="tri"></b>Lettre dévoilée par un indice</li><li><b class="dot"></b>Lettre posée après « Trier »</li></ul>
@@ -267,7 +274,7 @@ let msgT=0;const say=(t,keep)=>{msgEl.textContent=t;clearTimeout(msgT);if(!keep)
 
 
 // À chaque mise à jour du site, incrémenter APP_VERSION ici, VERSION dans sw.js et version.json.
-const APP_VERSION='23 · 24/12/2026';
+const APP_VERSION='24 · 24/12/2026';
 // Mise à jour : version.json (sur le serveur) donne le numéro publié ; s'il est plus récent, un bandeau propose de recharger.
 const VER_NUM=+APP_VERSION.split(' ')[0];
 let lastCheck=0,dismissed=0;
@@ -374,6 +381,19 @@ async function boot(){
  setTimeout(()=>checkUpdate(true),3000);
  setTimeout(countDevice,2000);
 }
+// Difficulté des définitions : 1 facile, 2 moyen (une devinette sur deux), 3 difficile (devinettes et nuances). Les grilles sans champ « e » n'ont qu'un niveau.
+let LEVEL=2;try{const l=+localStorage.getItem('mf-level');if(l>=1&&l<=3)LEVEL=l}catch(e){}
+function setDefs(){defs={};G.slots.forEach((s,k)=>defs[k]=s.e&&(LEVEL===1||LEVEL===2&&!s.m)?s.e:s.def)}
+function showLevel(){
+ document.querySelectorAll('#lvl button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===LEVEL));
+ $('lv-n').textContent=G.slots.some(s=>s.e)?['Des définitions directes.','Moitié définitions directes, moitié devinettes.','Des devinettes et des nuances.'][LEVEL-1]
+  :`Cette grille n'a que des définitions faciles. Le réglage agit à partir de la grille ${DATA.grids.findIndex(g=>g.slots.some(s=>s.e))+1}.`;
+}
+$('lvl').addEventListener('click',e=>{
+ const b=e.target.closest('button[data-l]');if(!b||!G)return;
+ LEVEL=+b.dataset.l;try{localStorage.setItem('mf-level',LEVEL)}catch(e){}
+ setDefs();paintDefs();renderList();
+});
 function openGrid(n){
  if(G)save();
  tMark=0;errOn=false;
@@ -383,7 +403,7 @@ function openGrid(n){
  ORDER=G.slots.map((s,i)=>i).sort((a,b)=>G.slots[a].owner-G.slots[b].owner||(G.slots[a].dir==='h'?-1:1));
  KB=G.slots.map((s,k)=>kbLetters(s.word,rng((n+1)*1000+k)));
  PICK=(STORE.g[n]||{}).p||{};
- defs={};G.slots.forEach((s,k)=>defs[k]=s.def);
+ setDefs();
  const s=STORE.g[n]||{};
  val=Array(81).fill('');if(s.v)[...s.v].forEach((ch,i)=>{if(ch!=='.'&&!G.mask[i])val[i]=ch});
  rev=new Set(s.r||[]);hideK=new Set(s.h||[]);aid=new Set(s.a||[]);green=new Set();bad=new Set();wrongPrev=new Set();kbSlot=-1;act=-1;dir='h';
@@ -725,6 +745,7 @@ $('b-theme').addEventListener('click',()=>{const t=isDark()?'light':'dark';docum
 function solved(k){return G.slots[k].cells.every(c=>val[c]===G.sol[c])}
 function renderList(){
  if(!G)return;
+ showLevel();
  const cur=act>=0&&!st().d?slotOf(act,dir):-1;
  const item=k=>{const s=G.slots[k],ok=solved(k),li=document.createElement('li'),b=document.createElement('button'),sp=document.createElement('span'),sm=document.createElement('small');
   li.className=(ok?'ok ':'')+(k===cur?'now':'');b.type='button';b.dataset.s=k;
