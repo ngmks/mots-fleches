@@ -6,7 +6,7 @@
 
 Site : https://ngmks.github.io/mots-fleches/
 
-Sur iPhone, ouvre le site dans Safari, puis Partager › **Sur l'écran d'accueil**. Après une première ouverture avec une connexion, le jeu fonctionne sans réseau. La progression de chaque grille est gardée sur l'appareil, avec des statistiques (temps de jeu, indices, erreurs, lettres trouvées seul ou révélées) dans la liste des grilles. Dans la grille, un triangle orange marque une lettre révélée, un point orange une lettre posée après « Trier ». Les indices s'utilisent par un appui long sur leur bouton, puis une confirmation. Un appui sur une lettre au-dessus du clavier l'enlève ; un appui sur la barre jaune ouvre la liste des définitions.
+Sur iPhone, ouvre le site dans Safari, puis Partager › **Sur l'écran d'accueil**. Après une première ouverture avec une connexion, le jeu fonctionne sans réseau. La progression de chaque grille est gardée sur l'appareil, avec des statistiques (temps de jeu, indices, erreurs, lettres trouvées seul ou révélées) dans la liste des grilles. Dans la grille, un triangle orange marque une lettre révélée, un point orange une lettre posée après « Trier ». Les indices s'utilisent par un appui long sur leur bouton, puis une confirmation. « Brouillon » (désactivé par défaut, mot par mot) permet de poser des lettres sans vérification ni erreur ; « Vérifier » compare le mot à la solution. Un appui sur une lettre au-dessus du clavier l'enlève ; un appui sur la barre jaune ouvre la liste des définitions.
 
 ## Contenu
 

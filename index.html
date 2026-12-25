@@ -53,7 +53,7 @@ svg{display:block}
 .prog b{display:block;height:100%;width:0;background:var(--accent);border-radius:3px;transition:width .3s}
 :root[data-dark] .moon,:root:not([data-dark]) .sun{display:none}
 
-#board{position:relative;flex:none;width:min(100%,calc(100dvh - var(--rest) - var(--safe-t) - var(--safe-b)));min-width:min(100%,300px);margin:0 auto;container-type:inline-size;--rest:374px}
+#board{position:relative;flex:none;width:min(100%,calc(100dvh - var(--rest) - var(--safe-t) - var(--safe-b)));min-width:min(100%,300px);margin:0 auto;container-type:inline-size;--rest:378px}
 #grid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:2px;border-radius:12px;overflow:hidden}
 #grid>*{aspect-ratio:1;position:relative}
 .L{background:var(--cell);display:grid;place-items:center;font:800 6.2cqi/1 "Sofia Sans",sans-serif;color:var(--ink);cursor:pointer;user-select:none;-webkit-user-select:none}
@@ -98,12 +98,18 @@ svg{display:block}
 #kb.off{visibility:hidden}
 
 /* Indices : appui long 0,5 s, le bouton ressort, l'écran se floute, une feuille demande confirmation. */
-.hints{margin-top:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0 4px;flex:none;position:relative;z-index:9}
+.hints{margin-top:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0 4px;flex:none;position:relative;z-index:9}
 .hints.off{visibility:hidden}
 body:not(.hmenu) .hints{z-index:auto}
-.hints button{display:flex;align-items:center;justify-content:center;gap:6px;height:48px;border-radius:24px;background:var(--track);color:var(--on-field);font-size:15px;font-weight:700;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:none;transition:transform .18s,box-shadow .18s,opacity .18s}
+.hints button{display:flex;align-items:center;flex-direction:column;justify-content:center;gap:3px;height:52px;border-radius:16px;background:var(--track);color:var(--on-field);font-size:14px;line-height:1;font-weight:700;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:none;transition:transform .18s,box-shadow .18s,opacity .18s}
 .hints .ic{width:20px;height:20px;stroke-width:2.2;margin:0}
 .hints button:disabled{opacity:.5}
+#b-draft{background:none;box-shadow:inset 0 0 0 2px var(--track)}
+#b-draft[aria-pressed=true]{background:var(--on-field);color:var(--field);box-shadow:none}
+#b-draft.check[aria-pressed=true]{background:var(--accent);color:var(--dark)}
+#b-draft .ok,#b-draft.check .pen{display:none}#b-draft.check .ok{display:inline}
+/* Lettre à l'essai : trait fin et pointillé, pour la distinguer d'une lettre posée. */
+.L.draft .v,#dash .draft i{font-weight:500;opacity:.85;border-bottom:2px dashed currentColor;padding-bottom:1px}
 .hints button.press{transform:scale(.92)}
 .hints button.lift{transform:scale(1.12);box-shadow:0 8px 24px rgba(0,0,0,.45)}
 #hveil{position:fixed;inset:0;z-index:8;background:rgba(4,25,30,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .2s}
@@ -193,7 +199,7 @@ body.fin #end{display:flex}body.fin .clue,body.fin #dash,body.fin #kb,body.fin .
 #list .leg{margin-top:22px}#list .leg .tri{background:var(--mark);clip-path:polygon(0 0,100% 0,100% 100%)}#list .leg .dot{background:var(--mark);border-radius:50%;width:10px;height:10px}
 #list footer{color:var(--mute);font-size:14px;margin-top:18px}
 
-@media(max-height:760px){:root{--gap:7px;--key:42px}.top{height:44px}.clue{height:56px}#ctext{font-size:19px}#ctext.long{font-size:17px}#dash{height:40px}#dash span{font-size:23px}.hints button{height:44px}#board{--rest:328px}#end{padding-top:16px;gap:10px}#end h2{font-size:27px}#end .big{min-height:50px}}
+@media(max-height:760px){:root{--gap:7px;--key:42px}.top{height:44px}.clue{height:56px}#ctext{font-size:19px}#ctext.long{font-size:17px}#dash{height:40px}#dash span{font-size:23px}.hints button{height:48px}#board{--rest:332px}#end{padding-top:16px;gap:10px}#end h2{font-size:27px}#end .big{min-height:50px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -215,7 +221,8 @@ body.fin #end{display:flex}body.fin .clue,body.fin #dash,body.fin #kb,body.fin .
 </div>
 <div id="dash" role="group" aria-label="Lettres du mot"></div>
 <div id="kb" role="group" aria-label="Clavier"></div>
-<div class="hints" role="group" aria-label="Indices, appui long">
+<div class="hints" role="group" aria-label="Brouillon et indices">
+ <button id="b-draft" type="button" aria-pressed="false" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path class="pen" d="M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19zM13.500 7l3.500 3.500"/><path class="ok" d="M4.500 12.500l5 5 10-11"/></svg><span id="bd-t">Brouillon</span></button>
  <button id="h-cell" type="button" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8.500 16.500 12 7.500l3.500 9M9.800 13.500h4.400"/></svg>La lettre</button>
  <button id="h-fix" type="button" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6 7.500V19l-4 1.500v-8z"/></svg>Trier</button>
  <button id="h-word" type="button" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8h6v8H2zM9 8h6v8H9zM16 8h6v8h-6z"/></svg>Le mot</button>
@@ -278,7 +285,7 @@ let msgT=0;const say=(t,keep)=>{msgEl.textContent=t;clearTimeout(msgT);if(!keep)
 
 
 // À chaque mise à jour du site, incrémenter APP_VERSION ici, VERSION dans sw.js et version.json.
-const APP_VERSION='26 · 24/12/2026';
+const APP_VERSION='27 · 25/12/2026';
 // Mise à jour : version.json (sur le serveur) donne le numéro publié ; s'il est plus récent, un bandeau propose de recharger.
 const VER_NUM=+APP_VERSION.split(' ')[0];
 let lastCheck=0,dismissed=0;
@@ -313,7 +320,7 @@ function paintTheme(){const d=isDark();document.documentElement.toggleAttribute(
 paintTheme();sysDark.addEventListener('change',paintTheme);
 try{const s=JSON.parse(localStorage.getItem('mf-store')||'null');if(s&&s.g)STORE=s}catch(e){}
 gridEl.innerHTML=Array.from({length:81},(_,i)=>`<div class="${(i<9&&i%2==0)||(i%9==0&&(i/9)%2==0)?'sk':'sk2'}"></div>`).join('');
-const hintBtns=['h-cell','h-fix','h-word','b-list','b-pick'].map($);
+const hintBtns=['h-cell','h-fix','h-word','b-draft','b-list','b-pick'].map($);
 function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const st=()=>STORE.g[gi]||(STORE.g[gi]={});
 // Temps de jeu actif : compté seulement page visible, hors « Mes grilles » et grille non terminée ; une pause de plus de 5 min compte 5 min.
@@ -336,6 +343,7 @@ function save(){
  if(!G)return;
  tick();
  const s=st();s.id=DATA.grids[gi].id;s.v=val.map(x=>x||'.').join('');s.r=[...rev];s.h=[...hideK];s.a=[...aid];s.p=PICK;
+ if(draftW.size){s.b=[...draftW];s.n=G.slots.filter((_,k)=>solved(k)).length}else{delete s.b;delete s.n}
  STORE.cur=gi;
  try{localStorage.setItem('mf-store',JSON.stringify(STORE))}catch(e){}
 }
@@ -410,12 +418,12 @@ function openGrid(n){
  setDefs();
  const s=STORE.g[n]||{};
  val=Array(81).fill('');if(s.v)[...s.v].forEach((ch,i)=>{if(ch!=='.'&&!G.mask[i])val[i]=ch});
- rev=new Set(s.r||[]);hideK=new Set(s.h||[]);aid=new Set(s.a||[]);green=new Set();bad=new Set();wrongPrev=new Set();kbSlot=-1;act=-1;dir='h';
+ rev=new Set(s.r||[]);hideK=new Set(s.h||[]);aid=new Set(s.a||[]);draftW=new Set(s.b||[]);green=new Set();bad=new Set();wrongPrev=new Set();kbSlot=-1;act=-1;dir='h';
  draw();paintDefs();veil.hidden=true;
  $('gname').textContent=`Grille ${n+1}`;$('b-pick').setAttribute('aria-label',`Grille ${n+1} sur ${DATA.grids.length}, voir mes grilles`);
  document.body.classList.toggle('fin',!!(STORE.g[n]||{}).d);scrollTo(0,0);
  const first=ORDER.find(k=>G.slots[k].cells.some(c=>!val[c]));
- goSlot(first===undefined?ORDER[0]:first);
+ evalWords();goSlot(first??ORDER.find(k=>!solved(k))??ORDER[0]);
  errOn=true;tMark=0;tick();
  if(s.d)showEnd();else if(s.v&&/[A-Z]/.test(s.v))say('Partie reprise où tu l\'avais laissée.');
  save();
@@ -457,7 +465,7 @@ function summary(s){
 const fr=x=>x.toLocaleString('fr-FR',{maximumFractionDigits:1});
 const dayKey=ms=>{const d=new Date(ms);return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`};
 const isWip=s=>!s.d&&!!s.v&&/[A-Z]/.test(s.v);
-function foundIn(n){const s=STORE.g[n]||{};return DATA.grids[n].slots.filter(w=>s.v&&w.cells.every((c,p)=>s.v[c]===w.word[p])).length}
+function foundIn(n){const s=STORE.g[n]||{};if(s.n!=null)return s.n;return DATA.grids[n].slots.filter(w=>s.v&&w.cells.every((c,p)=>s.v[c]===w.word[p])).length}
 function renderStats(){
  const N=DATA.grids.length,E=DATA.grids.map((_,n)=>({n,s:STORE.g[n]||{}}));
  const done=E.filter(x=>x.s.d),timed=done.filter(x=>x.s.t>0),tracked=done.filter(x=>x.s.c),el=$('stats');
@@ -545,9 +553,26 @@ function select(i,d){
  act=i;paint();showCur();buildKb();
 }
 function goSlot(k){const s=G.slots[k];select(s.cells.find(c=>!val[c])??s.cells[0],s.dir)}
+// Brouillon, activé mot par mot (draftW) : un mot au brouillon n'est pas comparé à la solution.
+// Les mots croisés qui ne sont pas au brouillon restent vérifiés normalement, et confirment donc leurs lettres.
+let draftW=new Set();
+const full=k=>G.slots[k].cells.every(c=>val[c]);
+const isDraft=k=>draftW.has(k)&&!solved(k);
+const inDraft=c=>!!val[c]&&!locked(c)&&!bad.has(c)&&Object.values(G.of[c]).some(k=>draftW.has(k));
+function toggleDraft(){
+ if(!G||act<0||st().d)return;
+ const k=slotOf(act,dir);if(k===undefined||solved(k))return;
+ if(!draftW.has(k)){draftW.add(k);paint();return}
+ draftW.delete(k);paint();if(solved(k))advance();checkDone();
+}
 function evalWords(){
- green=new Set();bad=new Set();const red=[],wrong=new Set();
- G.slots.forEach((s,k)=>{if(!s.cells.every(c=>val[c]))return;if(s.cells.every(c=>val[c]===G.sol[c]))s.cells.forEach(c=>green.add(c));else{red.push(s);wrong.add(k)}});
+ green=new Set();const red=[],wrong=new Set();
+ G.slots.forEach((s,k)=>{if(!full(k)||draftW.has(k))return;if(s.cells.every(c=>val[c]===G.sol[c]))s.cells.forEach(c=>green.add(c));else{red.push(s);wrong.add(k)}});
+ // Un mot dont toutes les lettres sont confirmées par ses mots croisés est trouvé : il sort du brouillon.
+ for(const k of [...draftW])if(solved(k))draftW.delete(k);
+ bad=new Set();
+ // Repasser au brouillon un mot déjà compté faux, sans rien y changer, ne compte pas une deuxième erreur.
+ for(const k of wrongPrev)if(full(k)&&draftW.has(k))wrong.add(k);
  // Chaque mot validé faux compte une erreur (une seule fois tant qu'il reste faux).
  if(errOn)for(const k of wrong)if(!wrongPrev.has(k))st().e=(st().e||0)+1;
  wrongPrev=wrong;
@@ -569,7 +594,7 @@ function paint(){
  gridEl.querySelectorAll('.L').forEach(el=>{const i=+el.dataset.i;
   el.firstChild.textContent=val[i];
   el.classList.toggle('on',on.has(i));el.classList.toggle('act',i===act&&!fin);
-  el.classList.toggle('bad',bad.has(i));el.classList.toggle('lock',locked(i));
+  el.classList.toggle('bad',bad.has(i));el.classList.toggle('lock',locked(i));el.classList.toggle('draft',inDraft(i));
   el.classList.toggle('hint',rev.has(i));el.classList.toggle('aid',aid.has(i)&&!rev.has(i)&&!!val[i])});
  gridEl.querySelectorAll('.d').forEach(el=>el.classList.toggle('sel',!fin&&+el.dataset.s===k));
  const nb=G.slots.filter((_,j)=>solved(j)).length,tot=G.slots.length;
@@ -579,11 +604,13 @@ function paint(){
   const cells=G.slots[k].cells,sp=dashEl.children;
   if(!(sp.length===cells.length&&cells.every((c,j)=>+sp[j].dataset.c===c)))dashEl.innerHTML=cells.map(c=>`<span data-c="${c}" role="button"><i></i></span>`).join('');
   cells.forEach((c,j)=>{const s=dashEl.children[j],i=s.firstChild;
-   s.className=[c===act&&!solved(k)?'act':'',locked(c)?'lock':val[c]?'full':'',bad.has(c)?'bad':'',rev.has(c)?'hint':aid.has(c)&&val[c]?'aid':''].join(' ');
-   s.setAttribute('aria-label',`Lettre ${j+1}, ${val[c]||'vide'}${rev.has(c)?', dévoilée par un indice':locked(c)?', verrouillée':val[c]?', toucher pour enlever':''}`);
+   s.className=[c===act&&!solved(k)?'act':'',locked(c)?'lock':val[c]?'full':'',bad.has(c)?'bad':'',inDraft(c)?'draft':'',rev.has(c)?'hint':aid.has(c)&&val[c]?'aid':''].join(' ');
+   s.setAttribute('aria-label',`Lettre ${j+1}, ${val[c]||'vide'}${rev.has(c)?', dévoilée par un indice':locked(c)?', verrouillée':val[c]?`${inDraft(c)?', à l\'essai':''}, toucher pour enlever`:''}`);
    if(i.textContent!==val[c])i.textContent=val[c]});
   const n=cells.length;
-  $('cinfo').textContent=solved(k)?'Mot trouvé':cells.every(c=>val[c])?'Ce n’est pas ça, enlève une lettre':`${n} lettres, vers ${G.slots[k].dir==='h'?'la droite':'le bas'}`;
+  const dr=isDraft(k),fl=full(k);
+  $('b-draft').setAttribute('aria-pressed',dr);$('b-draft').classList.toggle('check',dr&&fl);$('bd-t').textContent=dr&&fl?'Vérifier':'Brouillon';
+  $('cinfo').textContent=solved(k)?'Mot trouvé':dr?(fl?'Au brouillon, pas encore vérifié':`Au brouillon, ${n} lettres`):fl?'Ce n’est pas ça, enlève une lettre':`${n} lettres, vers ${G.slots[k].dir==='h'?'la droite':'le bas'}`;
  }
 }
 function showCur(){
@@ -626,7 +653,7 @@ function advance(){
  const k=slotOf(act,dir);
  const n=nextIn(k,act);if(n!==null){select(n);return}
  const c=G.slots[k].cells;if(c.some(x=>!val[x])){select(c.find(x=>!val[x]));return}
- if(!c.every(x=>val[x]===G.sol[x])){paint();return}
+ paint();if(!solved(k))return;
  const pos=ORDER.indexOf(k);
  for(let q=1;q<=ORDER.length;q++){const kk=ORDER[(pos+q)%ORDER.length];if(G.slots[kk].cells.some(x=>!val[x])){goSlot(kk);return}}
  paint();
@@ -649,7 +676,7 @@ function del(){
  for(let p=c.indexOf(act)-1;p>=0;p--){const i=c[p];if(locked(i))continue;val[i]='';aid.delete(i);select(i);return}
 }
 function checkDone(){
- if(val.every((v,i)=>G.mask[i]||v===G.sol[i])){const s=st(),first=!s.d;if(first){tick();s.d=1;s.c=Date.now();tMark=0}save();if(first){paint();showEnd();scrollTo(0,0)}updateHints()}
+ if(val.every((v,i)=>G.mask[i]||v===G.sol[i]&&locked(i))){const s=st(),first=!s.d;if(first){tick();s.d=1;s.c=Date.now();tMark=0}save();if(first){paint();showEnd();scrollTo(0,0)}updateHints()}
 }
 function step(n){
  // Passe à la définition suivante ou précédente dont le mot n'est pas encore juste.
@@ -741,12 +768,14 @@ $('hm-go').addEventListener('change',()=>{if(!hmBtn)return;const a=HINT_ACT[hmBt
 $('hm-no').addEventListener('click',hintMenuClose);
 $('hveil').addEventListener('click',hintMenuClose);
 document.addEventListener('keydown',e=>{if(hmBtn&&e.key==='Escape'){e.preventDefault();hintMenuClose()}},true);
+$('b-draft').addEventListener('click',toggleDraft);
 holdButton($('h-cell'),()=>{if(!G||act<0||locked(act))return;st().hc=(st().hc||0)+1;val[act]=G.sol[act];rev.add(act);bad.delete(act);advance();checkDone()});
 holdButton($('h-fix'),()=>{if(!G||act<0)return;const k=slotOf(act,dir);if(hideK.has(k)){say('Les lettres sont déjà triées.');return}hideK.add(k);kbSlot=-1;buildKb();save();say('Il ne reste que les lettres du mot.')});
-holdButton($('h-word'),()=>{if(!G||act<0)return;const k=slotOf(act,dir);if(!solved(k))st().w=(st().w||0)+1;G.slots[k].cells.forEach(c=>{if(val[c]!==G.sol[c]){val[c]=G.sol[c];rev.add(c);bad.delete(c)}});paint();checkDone()});
+holdButton($('h-word'),()=>{if(!G||act<0)return;const k=slotOf(act,dir);if(!solved(k))st().w=(st().w||0)+1;draftW.delete(k);G.slots[k].cells.forEach(c=>{if(val[c]!==G.sol[c]){val[c]=G.sol[c];rev.add(c);bad.delete(c)}});paint();checkDone()});
 $('b-theme').addEventListener('click',()=>{const t=isDark()?'light':'dark';document.documentElement.dataset.theme=t;paintTheme();try{localStorage.setItem('mf-theme',t)}catch(e){}});
 
-function solved(k){return G.slots[k].cells.every(c=>val[c]===G.sol[c])}
+// Un mot est trouvé quand toutes ses lettres sont confirmées ; juste mais encore au brouillon, il ne l'est pas (sinon le jeu trahirait la réponse).
+function solved(k){return G.slots[k].cells.every(locked)}
 function renderList(){
  if(!G)return;
  showLevel();
