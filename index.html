@@ -79,6 +79,9 @@ svg{display:block}
 
 .clue{display:flex;align-items:stretch;height:64px;flex:none;border-radius:12px;background:var(--accent);color:var(--dark)}
 .clue>button{width:48px;flex:none}
+#b-alt i{display:grid;place-items:center;width:40px;height:40px;margin:auto;border-radius:20px;background:rgba(16,41,46,.14)}
+#b-alt .ic{width:22px;height:22px;transition:transform .25s}
+#b-alt[aria-pressed=true] .ic{transform:rotate(180deg)}
 #b-list{flex:1;width:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 #ctext{font-size:21px;line-height:1.05;font-weight:800}#ctext.long{font-size:18px}
 #cmeta{display:flex;align-items:center;gap:6px;font-size:14px;line-height:1.3;font-weight:600}
@@ -200,6 +203,7 @@ body.fin #end{display:flex}body.fin .clue,body.fin #dash,body.fin #kb,body.fin .
 #list footer{color:var(--mute);font-size:14px;margin-top:18px}
 
 @media(max-height:760px){:root{--gap:7px;--key:42px}.top{height:44px}.clue{height:56px}#ctext{font-size:19px}#ctext.long{font-size:17px}#dash{height:40px}#dash span{font-size:23px}.hints button{height:48px}#board{--rest:332px}#end{padding-top:16px;gap:10px}#end h2{font-size:27px}#end .big{min-height:50px}}
+@media(max-width:359px){.clue>button{width:44px}#ctext,#ctext.long{font-size:15px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -217,6 +221,7 @@ body.fin #end{display:flex}body.fin .clue,body.fin #dash,body.fin #kb,body.fin .
 <div class="clue">
  <button id="prev" type="button" aria-label="Définition précédente"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
  <button id="b-list" type="button" aria-haspopup="dialog" disabled><span id="ctext" aria-live="polite">Une grille arrive.</span><span id="cmeta"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><span id="cinfo"></span></span></button>
+ <button id="b-alt" type="button" aria-label="Autre définition" aria-pressed="false" hidden><i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.500h15M15 4.500l4 4-4 4M20 15.500H5M9 11.500l-4 4 4 4"/></svg></i></button>
  <button id="next" type="button" aria-label="Définition suivante"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
 </div>
 <div id="dash" role="group" aria-label="Lettres du mot"></div>
@@ -285,7 +290,7 @@ let msgT=0;const say=(t,keep)=>{msgEl.textContent=t;clearTimeout(msgT);if(!keep)
 
 
 // À chaque mise à jour du site, incrémenter APP_VERSION ici, VERSION dans sw.js et version.json.
-const APP_VERSION='28 · 26/12/2026';
+const APP_VERSION='29 · 27/12/2026';
 // Mise à jour : version.json (sur le serveur) donne le numéro publié ; s'il est plus récent, un bandeau propose de recharger.
 const VER_NUM=+APP_VERSION.split(' ')[0];
 let lastCheck=0,dismissed=0;
@@ -344,6 +349,7 @@ function save(){
  if(!G)return;
  tick();
  const s=st();s.id=DATA.grids[gi].id;s.v=val.map(x=>x||'.').join('');s.r=[...rev];s.h=[...hideK];s.a=[...aid];s.p=PICK;
+ if(altW.size)s.x=[...altW];else delete s.x;
  if(draftW.size){s.b=[...draftW];s.n=G.slots.filter((_,k)=>solved(k)).length}else{delete s.b;delete s.n}
  STORE.cur=gi;
  try{localStorage.setItem('mf-store',JSON.stringify(STORE))}catch(e){}
@@ -396,7 +402,14 @@ async function boot(){
 }
 // Difficulté des définitions : 1 facile, 2 moyen (une devinette sur deux), 3 difficile (devinettes et nuances). Les grilles sans champ « e » n'ont qu'un niveau.
 let LEVEL=2;try{const l=+localStorage.getItem('mf-level');if(l>=1&&l<=3)LEVEL=l}catch(e){}
-function setDefs(){defs={};G.slots.forEach((s,k)=>defs[k]=s.e&&(LEVEL===1||LEVEL===2&&!s.m)?s.e:s.def)}
+// altW : mots dont on affiche l'autre définition (devinette au lieu de directe, ou l'inverse).
+let altW=new Set();
+function setDefs(){defs={};G.slots.forEach((s,k)=>defs[k]=s.e&&(LEVEL===1||LEVEL===2&&!s.m)!==altW.has(k)?s.e:s.def)}
+$('b-alt').addEventListener('click',()=>{
+ if(!G||act<0)return;const k=slotOf(act,dir);if(k===undefined||!G.slots[k].e)return;
+ altW.has(k)?altW.delete(k):altW.add(k);
+ setDefs();const el=gridEl.querySelector(`.d[data-s="${k}"]`);el.textContent=defs[k];fitOne(el);showCur();save();
+});
 function showLevel(){
  document.querySelectorAll('#lvl button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===LEVEL));
  $('lv-n').textContent=G.slots.some(s=>s.e)?['Des définitions directes.','Moitié définitions directes, moitié devinettes.','Des devinettes et des nuances.'][LEVEL-1]
@@ -405,7 +418,7 @@ function showLevel(){
 $('lvl').addEventListener('click',e=>{
  const b=e.target.closest('button[data-l]');if(!b||!G)return;
  LEVEL=+b.dataset.l;try{localStorage.setItem('mf-level',LEVEL)}catch(e){}
- setDefs();paintDefs();renderList();
+ altW.clear();setDefs();paintDefs();renderList();save();
 });
 function openGrid(n){
  if(G)save();
@@ -416,7 +429,7 @@ function openGrid(n){
  ORDER=G.slots.map((s,i)=>i).sort((a,b)=>G.slots[a].owner-G.slots[b].owner||(G.slots[a].dir==='h'?-1:1));
  KB=G.slots.map((s,k)=>kbLetters(s.word,rng((n+1)*1000+k)));
  PICK=(STORE.g[n]||{}).p||{};
- setDefs();
+ altW=new Set((STORE.g[n]||{}).x||[]);setDefs();
  const s=STORE.g[n]||{};
  val=Array(81).fill('');if(s.v)[...s.v].forEach((ch,i)=>{if(ch!=='.'&&!G.mask[i])val[i]=ch});
  rev=new Set(s.r||[]);hideK=new Set(s.h||[]);aid=new Set(s.a||[]);draftW=new Set(s.b||[]);green=new Set();bad=new Set();wrongPrev=new Set();kbSlot=-1;act=-1;dir='h';
@@ -619,7 +632,8 @@ function paint(){
 function showCur(){
  if(!G||act<0)return;
  const k=slotOf(act,dir);if(k===undefined)return;
- ctext.textContent=defs[k];ctext.classList.toggle('long',defs[k].length>24);
+ ctext.textContent=defs[k];ctext.classList.toggle('long',defs[k].length>20);
+ $('b-alt').hidden=!G.slots[k].e;$('b-alt').setAttribute('aria-pressed',altW.has(k));
 }
 function kbLetters(w,rnd){
  const T=[...w].map(c=>({c,s:1})),A='EEEAAAIIISSSNNRRTTUULLOODCMPGBVHFQYXJKWZ';
