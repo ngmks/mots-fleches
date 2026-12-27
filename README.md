@@ -1,6 +1,6 @@
 # Mots fléchés
 
-200 grilles de mots fléchés 9×9, jouables dans le navigateur et hors ligne.
+250 grilles de mots fléchés 9×9, jouables dans le navigateur et hors ligne.
 
 ## Jouer
 
@@ -11,7 +11,7 @@ Sur iPhone, ouvre le site dans Safari, puis Partager › **Sur l'écran d'accuei
 ## Contenu
 
 - `index.html` : le jeu (une seule page, sans dépendance externe).
-- `grids.json` : les 200 grilles, avec leurs mots et leurs définitions.
+- `grids.json` : les 250 grilles, avec leurs mots et leurs définitions.
 - `sw.js` : met le jeu en cache pour le mode hors ligne. En ligne, la page et les grilles sont toujours rechargées depuis le serveur ; hors ligne, la dernière version reçue est utilisée.
 
 À chaque mise à jour, incrémenter le même numéro à trois endroits : `APP_VERSION` dans `index.html` (affichée en haut de « Mes grilles »), `VERSION` dans `sw.js` et `version.json`. Le jeu lit `version.json` au démarrage, à chaque retour dans l'app et toutes les 30 minutes ; si le numéro publié est plus récent, un bandeau propose de mettre à jour.
@@ -27,13 +27,14 @@ Le jeu envoie un seul signal par appareil à [GoatCounter](https://www.goatcount
 Les outils tournent avec Node.js depuis la racine du dépôt.
 
 - `tools/engine.c` : générateur de grilles en C (disposition par recuit simulé, puis remplissage par contraintes). Compilé automatiquement, nécessite gcc.
-- `tools/rules.mjs` : règles anti-répétition. Un mot de 4 lettres et plus n'est pas repris à l'identique ; une famille de mots (ARRET, ARRETA, ARRETEES…) apparaît dans 2 grilles au plus, espacées d'au moins 40 grilles ; les mots de 2 et 3 lettres sont plafonnés et espacés d'au moins 20 grilles. Si aucune grille n'est trouvée, les règles sur les familles sont assouplies (3 grilles, écart de 15).
+- `tools/rules.mjs` : règles anti-répétition. Un mot de 4 lettres et plus n'est pas repris à l'identique ; une famille de mots (ARRET, ARRETA, ARRETEES…) apparaît dans 5 grilles au plus, espacées d'au moins 30 grilles ; les mots de 2 et 3 lettres sont plafonnés et espacés d'au moins 20 grilles. Si aucune grille n'est trouvée, la règle sur les familles est assouplie (écart de 12). Les grilles 201 à 250 viennent d'un tirage plus large, dont les 50 meilleures ont été gardées ; les écarts entre mots courts et entre familles y sont maximisés, sans minimum garanti.
+- `tools/data/common.json` : mots courants proposés au générateur, du plus au moins fréquent.
 - `tools/generate.mjs` : remplace (`--replace 108-200`) ou ajoute (`--add 20`) des grilles en respectant ces règles.
 - `tools/similarity.mjs`, `tools/similarity-report.mjs` : mesure et rapport de ressemblance entre grilles. `node tools/similarity-report.mjs grids.json`
 - `tools/data/families.json` : familles de mots, établies avec les conjugaisons du [Lefff](https://www.npmjs.com/package/french-verbs-lefff).
 - `tools/build-grids.mjs` : assemble `grids.json` à partir de `tools/data/` (collection, dictionnaire, définitions). S'il manque des définitions, il les liste dans `tools/data/missing.txt`. Les définitions propres à une grille sont dans `tools/data/definitions-by-grid.json`. Trois niveaux de difficulté existent à partir de la grille 161 : facile (`definitions-easy-by-grid.json`, sinon `definitions.json`), difficile (`definitions-by-grid.json`) et moyen (un mélange des deux, calculé à l'assemblage). À partir de la grille 161, un mot ne peut pas reprendre une définition déjà utilisée pour lui : l'assemblage est refusé. Style voulu : devinettes et nuances (deux tiers), définitions plus directes (un tiers), 26 caractères au plus (20 environ dans une case à deux définitions).
 
-Pour ajouter des grilles : `node tools/generate.mjs --add 20`, compléter `tools/data/definitions.json` si besoin, `node tools/build-grids.mjs`, puis incrémenter les versions (`APP_VERSION`, `VERSION` et `version.json`).
+Pour ajouter des grilles : `node tools/generate.mjs --add 20`, écrire les deux définitions de chaque mot dans `definitions-by-grid.json` et `definitions-easy-by-grid.json`, `node tools/build-grids.mjs`, puis incrémenter les versions (`APP_VERSION`, `VERSION` et `version.json`).
 
 ## Sources
 

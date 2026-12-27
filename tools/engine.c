@@ -1,6 +1,6 @@
 // Moteur de génération des grilles 9×9 en C (même méthode que engine.mjs, beaucoup plus rapide).
 // Compilation : gcc -O3 -march=native -o /tmp/mf-engine tools/engine.c -lm
-// Usage : mf-engine mots.txt masques.txt graine secondes maxDeux maxTrois
+// Usage : mf-engine mots.txt masques.txt graine secondes maxDeux maxTrois [dispositions.txt]
 //   mots.txt : une ligne par mot autorisé « MOT favori(0|1) clé clé… » (clés de famille = entiers)
 //   masques.txt : dispositions déjà prises, 81 caractères 0/1 par ligne
 // Sortie : « masque sens:type:case départ:case définition:MOT … » ou rien si aucun résultat dans le temps imparti.
@@ -13,7 +13,8 @@
 #define MAXW 24000
 #define MAXK 6
 typedef uint64_t u64;
-static uint32_t st;static double rnd(void){st+=0x6D2B79F5u;uint32_t t=(st^st>>15)*(1|st);t=(t+(t^t>>7)*(61|t))^t;return (t^t>>14)/4294967296.0;}
+// Hasard sur 64 bits (splitmix64) : avec 32 bits, une longue recherche faisait le tour du cycle et redonnait les mêmes grilles.
+static u64 st;static double rnd(void){u64 z=(st+=0x9E3779B97F4A7C15ull);z=(z^z>>30)*0xBF58476D1CE4E5B9ull;z=(z^z>>27)*0x94D049BB133111EBull;return ((z^z>>31)>>11)*0x1.0p-53;}
 typedef struct{char w[9];int pref,nk,k[MAXK];}Word;
 static Word *W[9];static int N[9],NW[9];static u64 *B[9];static unsigned char *usedKey;static int maxKey=1;
 typedef struct{int cells[8],len,owner,dir;char type[3];}Slot;
@@ -34,9 +35,13 @@ static int evalMask(const unsigned char*m,int build){
  for(int i=0;i<81;i++){if(!m[i]&&!ch[i]&&!cv[i])hard+=2;if(m[i]&&!defs[i])hard+=3;if(m[i]&&defs[i]>2)hard+=3*(defs[i]-2);}
 #define P(x) ((x)>0?(x):0)
  return hard*10+(w<15?15-w:P(w-20))*3+P(two-maxTwo)*2+P(three-maxThree)+P(l7-6)*2+P(l8-3)*2;}
+// Dispositions modèles (7e argument facultatif) : on en part, avec quelques cases changées, au lieu d'inventer à partir de rien.
+static char *cand;static int nCand;
 static int genMask(unsigned char*m){
- for(int t=0;t<200;t++){memset(m,0,81);m[0]=1;int C=8+(int)(rnd()*5);for(int q=0;q<C;q++)m[1+(int)(rnd()*80)]=1;
-  int cur=evalMask(m,0);double T=2;
+ for(int t=0;t<200;t++){double T=2;
+  if(nCand){char*s=cand+81*(int)(rnd()*nCand);for(int i=0;i<81;i++)m[i]=s[i]-'0';int q=(int)(rnd()*4);while(q--)m[1+(int)(rnd()*80)]^=1;T=0.6;}
+  else{memset(m,0,81);m[0]=1;int C=8+(int)(rnd()*5);for(int q=0;q<C;q++)m[1+(int)(rnd()*80)]=1;}
+  int cur=evalMask(m,0);
   for(int it=0;it<4000&&cur>0;it++){int i=1+(int)(rnd()*80);m[i]^=1;int c=evalMask(m,0);if(c<=cur||rnd()<exp((cur-c)/T))cur=c;else m[i]^=1;T*=0.999;}
   if(!cur){char s[82];for(int i=0;i<81;i++)s[i]='0'+m[i];int dup=0;for(int i=0;i<nMasks;i++)if(!memcmp(masks+81*i,s,81)){dup=1;break;}if(!dup){evalMask(m,1);return 1;}}}
  return 0;}
@@ -62,10 +67,11 @@ static int rec(void){
   if(rec())return 1;asg[best]=-1;for(int k=0;k<w->nk;k++)usedKey[w->k[k]]--;for(int a=0;a<m;a++)grid[ch[a]]=-1;if(nodes>budget)return 0;}
  return 0;}
 int main(int c,char**v){
- if(c<7)return 2;st=strtoul(v[3],0,10);double lim=atof(v[4]);maxTwo=atoi(v[5]);maxThree=atoi(v[6]);
+ if(c<7)return 2;st=strtoull(v[3],0,10)*0xD1342543DE82EF95ull;double lim=atof(v[4]);maxTwo=atoi(v[5]);maxThree=atoi(v[6]);
  for(int l=2;l<9;l++)W[l]=calloc(MAXW,sizeof(Word));
  FILE*f=fopen(v[1],"r");char line[512];while(fgets(line,512,f)){char*t=strtok(line," \n");if(!t)continue;int L=strlen(t);if(L<2||L>8)continue;Word*w=&W[L][N[L]++];strcpy(w->w,t);w->pref=atoi(strtok(0," \n"));while((t=strtok(0," \n"))&&w->nk<MAXK){w->k[w->nk++]=atoi(t);if(atoi(t)>=maxKey)maxKey=atoi(t)+1;}}fclose(f);
  usedKey=calloc(maxKey,1);masks=malloc(81*5000);f=fopen(v[2],"r");while(f&&fgets(line,512,f))if(strlen(line)>=81)memcpy(masks+81*nMasks++,line,81);if(f)fclose(f);
+ if(c>7){cand=malloc(81*5000);f=fopen(v[7],"r");while(f&&fgets(line,512,f))if(strlen(line)>=81)memcpy(cand+81*nCand++,line,81);if(f)fclose(f);}
  for(int L=2;L<9;L++){NW[L]=(N[L]+63)/64;B[L]=calloc((size_t)L*26*(NW[L]+1),8);for(int i=0;i<N[L];i++)for(int p=0;p<L;p++)B[L][(size_t)(p*26+W[L][i].w[p]-'A')*NW[L]+i/64]|=1ull<<(i&63);}
  double t0=now();unsigned char m[81];int tries=0;
  while(now()-t0<lim){if(!genMask(m))continue;tries++;memset(ncs,0,sizeof ncs);for(int i=0;i<nS;i++)for(int p=0;p<S[i].len;p++){int x=S[i].cells[p];cs[x][ncs[x]++]=i;}

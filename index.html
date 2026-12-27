@@ -290,7 +290,7 @@ let msgT=0;const say=(t,keep)=>{msgEl.textContent=t;clearTimeout(msgT);if(!keep)
 
 
 // À chaque mise à jour du site, incrémenter APP_VERSION ici, VERSION dans sw.js et version.json.
-const APP_VERSION='29 · 27/12/2026';
+const APP_VERSION='30 · 27/12/2026';
 // Mise à jour : version.json (sur le serveur) donne le numéro publié ; s'il est plus récent, un bandeau propose de recharger.
 const VER_NUM=+APP_VERSION.split(' ')[0];
 let lastCheck=0,dismissed=0;
@@ -544,7 +544,7 @@ function draw(){
  G.slots.forEach((s,k)=>(own[s.owner]||(own[s.owner]=[])).push(k));
  for(const o in own){own[o].sort((a,b)=>RANK[G.slots[a].type]-RANK[G.slots[b].type]);own[o].forEach((k,j)=>half[k]=own[o].length<2?50:j?75:25)}
  gridEl.innerHTML=G.mask.map((m,i)=>{
-  if(!m){const ars=G.slots.map((s,k)=>[s,k]).filter(([s])=>s.cells[0]===i).map(([s,k],_,all)=>`<svg class="ar ${s.type}${s.type==='D'&&all.some(([x])=>x.type==='DR')?' mid':''}"${s.type in TOP?` style="top:${half[k]-TOP[s.type]}%"`:''} viewBox="0 0 10 10">${SVG[s.type]}</svg>`).join('');
+  if(!m){const ars=G.slots.map((s,k)=>[s,k]).filter(([s])=>s.cells[0]===i).map(([s,k],_,all)=>`<svg class="ar ${s.type}${s.type==='D'&&all.some(([x,j])=>x.type==='DR'||x.type in TOP&&half[j]===25)?' mid':''}"${s.type in TOP?` style="top:${half[k]-TOP[s.type]}%"`:''} viewBox="0 0 10 10">${SVG[s.type]}</svg>`).join('');
    return `<div class="L" data-i="${i}" role="button" aria-label="Ligne ${Math.floor(i/9)+1}, colonne ${i%9+1}"><span class="v"></span>${ars}</div>`}
   const ds=(own[i]||[]).map(k=>[G.slots[k],k]);
   return `<div class="C">${ds.map(([s,k])=>`<div class="d" data-s="${k}"></div>`).join('')}</div>`;

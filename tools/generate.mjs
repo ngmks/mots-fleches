@@ -15,8 +15,10 @@ import { RULES, allowedWords } from './rules.mjs';
 
 const args = process.argv.slice(2), arg = n => (args.includes(n) ? args[args.indexOf(n) + 1] : null);
 const url = f => new URL(`./data/${f}`, import.meta.url), load = f => JSON.parse(fs.readFileSync(url(f), 'utf8'));
-const old = load('collection.json').grids, dict = load('dictionary.json').map(x => x[0]);
-const fam = load('families.json'), defs = load('definitions.json');
+const old = load('collection.json').grids, common = load('common.json');
+// Seuls les mots courants sont proposés (common.json, du plus au moins fréquent) ; les 7 000 premiers sont préférés.
+const dict = common, favorite = new Set(common.slice(0, 7000));
+const fam = load('families.json');
 
 const todo = [];
 if (arg('--replace')) { const [a, b] = arg('--replace').split('-').map(Number); for (let i = a; i <= (b || a); i++) todo.push(i - 1); }
@@ -44,7 +46,7 @@ function search(two, three, seconds) {
   });
 }
 async function run(words, two, three, seconds) {
-  fs.writeFileSync(path.join(tmp, 'w'), words.map(w => [w, defs[w] ? 1 : 0, ...(fam[w] || []).slice(0, 6).map(keyId)].join(' ')).join('\n') + '\n');
+  fs.writeFileSync(path.join(tmp, 'w'), words.map(w => [w, favorite.has(w) ? 1 : 0, ...(fam[w] || []).slice(0, 6).map(keyId)].join(' ')).join('\n') + '\n');
   fs.writeFileSync(path.join(tmp, 'm'), [...masks].join('\n') + '\n');
   const out = await search(two, three, seconds);
   if (!out) return null;
@@ -63,9 +65,8 @@ for (const i of todo) {
   if (grids[i]) continue;
   const t0 = Date.now(); let g = null, level = '';
   // Règles strictes d'abord ; assouplies par étapes seulement si aucune grille n'est trouvée.
-  g = await run(allowedWords(dict, grids, i, fam), RULES.maxTwo, RULES.maxThree, 25);
-  if (!g) { level = ' (2 mots de 2 lettres, 5 de 3 lettres)'; g = await run(allowedWords(dict, grids, i, fam), 2, 5, 150); }
-  while (!g) { level = ' (familles : 3 grilles, écart 15)'; g = await run(allowedWords(dict, grids, i, fam, { ...RULES, familyUses: 3, familyGap: 15 }), 2, 5, 60); }
+  g = await run(allowedWords(dict, grids, i, fam), RULES.maxTwo, RULES.maxThree, 45);
+  while (!g) { level = ' (familles : écart 12)'; g = await run(allowedWords(dict, grids, i, fam, { ...RULES, familyUses: 9, familyGap: 12 }), RULES.maxTwo, RULES.maxThree, 90); }
   grids[i] = g; masks.add(g.mask.join(''));
   fs.appendFileSync(path.join(tmp, 'done.jsonl'), JSON.stringify({ i, g }) + '\n');   // secours en cas d'interruption
   console.log(`grille ${i + 1} : ${((Date.now() - t0) / 1000).toFixed(0)} s${level}`);
