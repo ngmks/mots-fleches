@@ -36,6 +36,23 @@ Les outils tournent avec Node.js depuis la racine du dépôt.
 
 Pour ajouter des grilles : `node tools/generate.mjs --add 20`, écrire les deux définitions de chaque mot dans `definitions-by-grid.json` et `definitions-easy-by-grid.json`, `node tools/build-grids.mjs`, puis incrémenter les versions (`APP_VERSION`, `VERSION` et `version.json`).
 
+## Tests
+
+Les tests jouent de vraies parties dans WebKit (moteur de Safari) et dans Chrome. Ils ne contactent ni le site publié ni GoatCounter.
+
+    pip install playwright
+    python3 -m playwright install webkit chromium
+    python3 tests/lancer.py                    # tout, environ 7 minutes
+    python3 tests/lancer.py brouillon chrono   # seulement ces tests
+    python3 tests/lancer.py --moteur webkit    # un seul moteur
+
+- `partie` : saisie, effacement, indices, erreur, fin de grille, collection terminée puis agrandie.
+- `brouillon`, `chrono`, `compteur` : une fonction chacun.
+- `definitions` : niveaux, autre définition, liste, et sur toutes les grilles : textes affichés en entier et flèches non superposées.
+- `mise_a_jour` : mises à jour répétées, jeu hors ligne, bouton « Réessayer ». `MAJ=30 python3 tests/lancer.py mise_a_jour` insiste davantage.
+
+`partie` utilise la grille 144, `brouillon` la grille 161 : les adapter si ces grilles changent. Les lancer avant chaque publication.
+
 ## Sources
 
 - Mots : liste [an-array-of-french-words](https://www.npmjs.com/package/an-array-of-french-words), limitée aux mots courants des listes de fréquence françaises de [@zxcvbn-ts/language-fr](https://www.npmjs.com/package/@zxcvbn-ts/language-fr) :
